@@ -1,6 +1,14 @@
 {
   "name": "creative-harness",
   "type": "module",
+  "bin": {
+    "creative-harness-film": "./scripts/film.ts"
+  },
+  "exports": {
+    ".": "./src/film/pipeline.ts",
+    "./brand": "./src/brand/kit.ts",
+    "./film-cli": "./scripts/film.ts"
+  },
   "scripts": {
     "dev": "bun --watch src/server.ts",
     "film": "bun scripts/film.ts",

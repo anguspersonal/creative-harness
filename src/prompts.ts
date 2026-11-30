@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import type { BrandKit } from './brand/kit.ts'
 import { hasProductRefs } from './harness/brand.ts'
 import { clip } from './models.ts'
@@ -6,13 +7,25 @@ import type { Concept, Critique } from './types.ts'
 
 // All prompt wording lives here so you can tune it on the day without touching the loop.
 
+const DEFAULT_RUBRIC_PATH = resolve(import.meta.dir, '..', 'rubric.md')
+
 /** Re-read on every call so edits to rubric.md apply to the next run without a restart. */
 export function rubric(): string {
-  try {
-    return readFileSync('rubric.md', 'utf8')
-  } catch {
-    return '(rubric.md missing)'
+  const candidates = [
+    process.env.RUBRIC_PATH,
+    'rubric.md',
+    DEFAULT_RUBRIC_PATH,
+  ].filter((p): p is string => Boolean(p))
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) {
+      try {
+        return readFileSync(candidate, 'utf8')
+      } catch {
+        // try next candidate
+      }
+    }
   }
+  return '(rubric.md missing)'
 }
 
 export const DIRECTOR_SYSTEM = `You are a sharp creative director. You turn a brief into concepts that would make a real person stop scrolling.

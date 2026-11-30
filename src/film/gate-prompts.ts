@@ -1,19 +1,41 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
-function readOr(path: string, fallback: string): string {
-  try {
-    return readFileSync(path, 'utf8')
-  } catch {
-    return fallback
+const PKG_ROOT = resolve(import.meta.dir, '..', '..')
+
+function readFirst(candidates: (string | undefined)[], fallback: string): string {
+  for (const candidate of candidates) {
+    if (candidate && existsSync(candidate)) {
+      try {
+        return readFileSync(candidate, 'utf8')
+      } catch {
+        // try next candidate
+      }
+    }
   }
+  return fallback
 }
 
 export function filmRubric(): string {
-  return readOr('rubric-film.md', '(rubric-film.md missing)')
+  return readFirst(
+    [
+      process.env.RUBRIC_FILM_PATH,
+      'rubric-film.md',
+      resolve(PKG_ROOT, 'rubric-film.md'),
+    ],
+    '(rubric-film.md missing)',
+  )
 }
 
 export function slopFlags(): string {
-  const all = readOr('rubric.md', '')
+  const all = readFirst(
+    [
+      process.env.RUBRIC_PATH,
+      'rubric.md',
+      resolve(PKG_ROOT, 'rubric.md'),
+    ],
+    '',
+  )
   const m = /## Slop flags[^\n]*\n([\s\S]*?)(\n## |$)/.exec(all)
   return m?.[1]?.trim() ?? ''
 }
