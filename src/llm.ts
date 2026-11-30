@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 import { config } from './config.ts'
 import { callFal } from './fal.ts'
+import { callGoogleLlm } from './google.ts'
 import { GATE_LLM, LLM } from './models.ts'
 import { mockLlm } from './mock.ts'
 import type { Run } from './trace.ts'
@@ -36,6 +37,27 @@ export async function complete(call: LlmCall, run?: Run): Promise<string> {
     const text = await mockLlm(call)
     record('mock:llm', 'mock', text, Date.now() - started, 0)
     return text
+  }
+
+  if (config.provider === 'google') {
+    try {
+      const g = await callGoogleLlm(call)
+      run?.addSpend(g.usd)
+      record(`google/${g.model}`, g.model, g.text, g.ms, g.usd)
+      if (!g.text) {
+        throw new Error(`${call.task}: Google LLM returned empty text`)
+      }
+      return g.text
+    } catch (err) {
+      record(
+        'google/llm',
+        call.model ?? 'gemini-4-argon',
+        `ERROR: ${String(err).slice(0, 500)}`,
+        Date.now() - started,
+        0,
+      )
+      throw err
+    }
   }
 
   const vision = (call.imageUrls?.length ?? 0) > 0

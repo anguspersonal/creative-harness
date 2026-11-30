@@ -106,7 +106,10 @@ if (import.meta.main) {
   }
 
   if (config.mock && process.env.MOCK !== '1') {
-    console.error('no FAL key loaded: run from harness/ or set MOCK=1')
+    console.error(
+      'no Google/Vertex or FAL credentials loaded: set GEMINI_API_KEY, ' +
+        'GOOGLE_GENAI_USE_VERTEXAI=1 + GOOGLE_CLOUD_PROJECT, FAL_KEY, or MOCK=1',
+    )
     process.exit(2)
   }
 

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { config } from '../config.ts'
 import { callFal } from '../fal.ts'
+import { callGoogleLlm } from '../google.ts'
 import { BRAND_LLM, LLM } from '../models.ts'
 import type { Run } from '../trace.ts'
 import { extractJson } from '../util/json.ts'
@@ -169,23 +170,41 @@ async function askModel(
   run?: Run,
 ): Promise<SearchOut> {
   try {
-    const res = await callFal(
-      LLM.textEndpoint,
-      {
-        enable_web_search: enableSearchTool,
-        max_tokens: 1500,
+    let text: string | undefined
+    if (config.provider === 'google') {
+      const g = await callGoogleLlm({
+        enableWebSearch: enableSearchTool,
+        maxTokens: 1500,
         model,
         prompt: searchPrompt(input),
-        system_prompt:
+        system:
           'You find official brand photo pages on the web. You never ' +
           'invent URLs. Reply with JSON only.',
+        task: 'brand.search',
         temperature: 0.2,
-      },
-      { timeoutMs: SEARCH_TIMEOUT_MS },
-    )
-    const usd = Number(res.data?.usage?.cost ?? 0)
-    run?.addSpend(Number.isFinite(usd) ? usd : 0)
-    const text = res.data?.output
+        timeoutMs: SEARCH_TIMEOUT_MS,
+      })
+      run?.addSpend(g.usd)
+      text = g.text
+    } else {
+      const res = await callFal(
+        LLM.textEndpoint,
+        {
+          enable_web_search: enableSearchTool,
+          max_tokens: 1500,
+          model,
+          prompt: searchPrompt(input),
+          system_prompt:
+            'You find official brand photo pages on the web. You never ' +
+            'invent URLs. Reply with JSON only.',
+          temperature: 0.2,
+        },
+        { timeoutMs: SEARCH_TIMEOUT_MS },
+      )
+      const usd = Number(res.data?.usage?.cost ?? 0)
+      run?.addSpend(Number.isFinite(usd) ? usd : 0)
+      text = res.data?.output
+    }
     if (typeof text !== 'string') return { hits: [], note: 'no search output' }
     const parsed = PagesSchema.parse(extractJson(text))
     const seen = new Set<string>()

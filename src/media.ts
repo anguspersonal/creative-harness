@@ -1,5 +1,6 @@
 import { config } from './config.ts'
 import { callFal } from './fal.ts'
+import { callGoogleMedia } from './google.ts'
 import type { MediaParams, MediaSpec } from './models.ts'
 import type { Run } from './trace.ts'
 
@@ -31,6 +32,46 @@ export async function generateMedia(spec: MediaSpec, params: MediaParams, run?: 
     const url = placeholder(`${spec.kind}: ${params.prompt}`)
     run?.recordCall({ task: `media.${spec.kind}`, ref, tool: `mock:${spec.endpoint}`, model: spec.endpoint, inputs: input, output: { url }, ms: 150, usd: 0, at: started })
     return { url, endpoint: `mock:${spec.endpoint}`, ms: 150, estUsd: 0, kind: spec.kind }
+  }
+
+  if (config.provider === 'google') {
+    try {
+      const g = await callGoogleMedia(spec, params, {
+        timeoutMs: TIMEOUT_MS[spec.kind],
+      })
+      run?.addSpend(g.estUsd)
+      run?.recordCall({
+        task: `media.${spec.kind}`,
+        ref,
+        tool: g.endpoint,
+        model: g.endpoint,
+        inputs: input,
+        output: { url: g.url },
+        ms: g.ms,
+        usd: g.estUsd,
+        at: started,
+      })
+      return {
+        url: g.url,
+        endpoint: g.endpoint,
+        ms: g.ms,
+        estUsd: g.estUsd,
+        kind: spec.kind,
+      }
+    } catch (err) {
+      run?.recordCall({
+        task: `media.${spec.kind}`,
+        ref,
+        tool: `google:${spec.kind}`,
+        model: `google:${spec.kind}`,
+        inputs: input,
+        output: { error: String(err).slice(0, 500) },
+        ms: Date.now() - started,
+        usd: 0,
+        at: started,
+      })
+      throw err
+    }
   }
 
   let res: Awaited<ReturnType<typeof callFal>>

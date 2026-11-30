@@ -1,6 +1,7 @@
 import { fal } from '@fal-ai/client'
 import { config } from '../config.ts'
 import { falLimit } from '../fal.ts'
+import { saveGoogleMediaBytes } from '../google.ts'
 import { BROWSER_HEADERS } from './scrape.ts'
 
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024
@@ -67,6 +68,10 @@ export async function uploadBytes(
   bytes: Uint8Array<ArrayBuffer>,
   type: string,
 ): Promise<string> {
+  if (config.provider === 'google') {
+    const saved = await saveGoogleMediaBytes(bytes, type, 'rehost')
+    return saved.url
+  }
   if (!configured) {
     if (!config.falKey) throw new Error('FAL_KEY is not set')
     fal.config({ credentials: config.falKey })

@@ -1,5 +1,6 @@
-import { mkdir, rename, rm } from 'node:fs/promises'
+import { copyFile, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 export type DownloadOptions = { retries?: number; timeoutMs?: number }
 
@@ -63,9 +64,28 @@ export async function download(
   destPath: string,
   opts: DownloadOptions = {},
 ): Promise<{ bytes: number; path: string }> {
+  await mkdir(dirname(destPath), { recursive: true })
+  if (url.startsWith('file:')) {
+    const srcPath = fileURLToPath(url)
+    await copyFile(srcPath, destPath)
+    const bytes = Bun.file(destPath).size
+    if (bytes === 0) throw new Error(`download ${url}: empty file`)
+    return { bytes, path: destPath }
+  }
+  if (url.startsWith('data:')) {
+    const comma = url.indexOf(',')
+    if (comma < 0) throw new Error('download data URI: missing payload')
+    const header = url.slice(5, comma)
+    const payload = url.slice(comma + 1)
+    const buf = header.includes(';base64')
+      ? Buffer.from(payload, 'base64')
+      : Buffer.from(decodeURIComponent(payload), 'utf8')
+    if (buf.length === 0) throw new Error('download data URI: empty file')
+    await writeFile(destPath, buf)
+    return { bytes: buf.length, path: destPath }
+  }
   const retries = opts.retries ?? 2
   const timeoutMs = opts.timeoutMs ?? 60_000
-  await mkdir(dirname(destPath), { recursive: true })
   let last: unknown
   for (let i = 0; i <= retries; i++) {
     try {

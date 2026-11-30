@@ -1,5 +1,6 @@
-import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { config } from './config.ts'
 import type { Run } from './trace.ts'
 import type { RunState } from './types.ts'
@@ -21,6 +22,10 @@ const fromRepoRoot = (p: string) => relative(repoRoot(), resolve(p))
 const DOWNLOAD_TIMEOUT_MS = 120_000
 
 async function download(url: string, path: string) {
+  if (url.startsWith('file:')) {
+    copyFileSync(fileURLToPath(url), path)
+    return
+  }
   const res = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) })
   if (!res.ok) throw new Error(`download ${res.status} for ${url}`)
   writeFileSync(path, Buffer.from(await res.arrayBuffer()))

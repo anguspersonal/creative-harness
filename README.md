@@ -2,7 +2,7 @@
 
 An agent loop that turns a creative brief into finished content, and shows its working. It explores many ideas, picks between them with a bias-checked tournament, critiques its own renders against a written rubric, revises, and only then spends on a high-quality final.
 
-Built in Bun and TypeScript on [fal](https://fal.ai), for **No Slop Allowed** (36 Labs x fal, London, 28 Nov 2026).
+Built in Bun and TypeScript on Google GenAI / Vertex AI (`gemini-omni-1.2-flash`, `gemini-nano-banana-2.1`, `gemini-4-argon`, `gemini-3.8-flash-tts`, and Lyria via `@google/genai`, with optional legacy `fal` support), originally created for **No Slop Allowed** (London, 28 Nov 2026).
 
 <img src="docs/run3-hero.png" alt="Hero image from the third live run: a hand pouring a moka pot into a cracked mug at a kitchen counter at night, London terraces through the window" width="320" align="right">
 

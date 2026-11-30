@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 
 import { config } from '../config.ts'
 import { callFal, type FalOutcome, observeFal } from '../fal.ts'
+import { callGoogleMedia } from '../google.ts'
 import type { MediaParams, MediaSpec } from '../models.ts'
 import type { Run } from '../trace.ts'
 import type { StepHandle, StepInit, StepRecorder } from './traces.ts'
@@ -170,6 +171,18 @@ async function render(
     return { estUsd: 0, ms: 20, url }
   }
   const timeoutMs = o.timeoutMs ?? MEDIA_TIMEOUT_MS
+  if (config.provider === 'google') {
+    const g = await hardDeadline(
+      callGoogleMedia(spec, params, {
+        ...(abortSignal ? { abortSignal } : {}),
+        timeoutMs,
+      }),
+      timeoutMs + HARD_SLACK_MS,
+      o.tag,
+    )
+    o.run.addSpend(g.estUsd)
+    return { estUsd: g.estUsd, ms: g.ms, url: g.url }
+  }
   const res = await hardDeadline(
     callFal(spec.endpoint, input, {
       ...(abortSignal ? { abortSignal } : {}),

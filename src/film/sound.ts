@@ -4,6 +4,11 @@ import { basename, extname, join } from 'node:path'
 import { uploadBytes } from '../brand/rehost.ts'
 import { config } from '../config.ts'
 import { callFal, falLimit } from '../fal.ts'
+import {
+  callGoogleMusic,
+  callGoogleTranscribe,
+  callGoogleTts,
+} from '../google.ts'
 import { AUDIO } from '../models.ts'
 import type { Run } from '../trace.ts'
 import { download } from './download.ts'
@@ -128,6 +133,15 @@ export async function voiceLines(
       const secs = wordCount(line.text) / WORDS_PER_S
       const rawWav = join(opts.outDir, `${name}.raw.wav`)
       await mockTone(rawWav, secs, 220, 0.2)
+      await trimSilence(rawWav, trimmed)
+    } else if (config.provider === 'google') {
+      const rawWav = join(opts.outDir, `${name}.raw.wav`)
+      const g = await callGoogleTts(line.text, rawWav, opts.voice)
+      run?.addSpend(g.usd)
+      say(run, `voice ${line.shotId}: ${g.ms}ms $${g.usd.toFixed(4)}`, {
+        ms: g.ms,
+        usd: g.usd,
+      })
       await trimSilence(rawWav, trimmed)
     } else {
       const res = await callFal(
@@ -333,13 +347,28 @@ export async function makeMusic(
   const lengths = sections.map((s) => Math.round(s.durationS * 1000))
   const totalMs = lengths.reduce((a, b) => a + b, 0)
   const totalS = totalMs / 1000
-  const raw = join(outDir, config.mock ? 'music.raw.wav' : 'music.raw.mp3')
+  const raw = join(
+    outDir,
+    config.mock || (config.provider === 'google' && config.vertexAi)
+      ? 'music.raw.wav'
+      : 'music.raw.mp3',
+  )
   const dest = join(outDir, 'music.wav')
 
   async function generate(route: 'plan' | 'prompt'): Promise<number> {
     if (config.mock) {
       await mockTone(raw, totalS, 330)
       return totalS
+    }
+    if (config.provider === 'google') {
+      const g = await callGoogleMusic(promptFor(sections), raw)
+      const got = (await probe(raw)).durationS
+      run?.addSpend(g.usd)
+      say(run, `music google: ${g.ms}ms ${got.toFixed(2)}s $${g.usd}`, {
+        ms: g.ms,
+        usd: g.usd,
+      })
+      return got
     }
     const input =
       route === 'plan'
@@ -367,11 +396,19 @@ export async function makeMusic(
   }
 
   let lastErr: unknown
-  for (const route of ['plan', 'prompt'] as const) {
+  const routes: readonly ('plan' | 'prompt')[] =
+    config.provider === 'google' && !config.mock
+      ? (['prompt'] as const)
+      : (['plan', 'prompt'] as const)
+  for (const route of routes) {
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
         const got = await generate(route)
-        if (totalS - got >= PAD_LIMIT_S && attempt === 1) {
+        if (
+          config.provider !== 'google' &&
+          totalS - got >= PAD_LIMIT_S &&
+          attempt === 1
+        ) {
           say(run, `music ${route} ${got.toFixed(2)}s is short, retrying`)
           continue
         }
@@ -397,9 +434,17 @@ export async function makeFoley(
     await mkdir(outDir, { recursive: true })
     const stem = safeName(basename(clipPath, extname(clipPath)))
     const dest = join(outDir, `${stem}.foley.wav`)
-    const clipS = (await probe(clipPath)).durationS
+    const info = await probe(clipPath)
+    const clipS = info.durationS
     if (config.mock) {
       await mockTone(dest, clipS, 440)
+    } else if (config.provider === 'google') {
+      if (!info.hasAudio) return null
+      await ffmpeg(
+        ['-i', clipPath, '-vn', '-ar', '48000', '-ac', '2', '-c:a', 'pcm_s16le', dest],
+        'extract omni foley',
+      )
+      say(run, `foley ${stem}: extracted native Omni audio`)
     } else {
       const bytes = new Uint8Array(await Bun.file(clipPath).arrayBuffer())
       const videoUrl = await falLimit(() => uploadBytes(bytes, 'video/mp4'))
@@ -487,6 +532,18 @@ const MIME: Record<string, string> = {
 
 export async function transcribe(path: string, run?: Run): Promise<Word[]> {
   if (config.mock) return []
+  if (config.provider === 'google') {
+    const g = await callGoogleTranscribe(path)
+    run?.addSpend(g.usd)
+    say(run, `transcribe ${basename(path)}: ${g.ms}ms $${g.usd.toFixed(4)}`, {
+      ms: g.ms,
+      usd: g.usd,
+    })
+    return g.text
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((w) => ({ end: 0, start: 0, text: w, type: 'word' }))
+  }
   const bytes = new Uint8Array(await Bun.file(path).arrayBuffer())
   const type = MIME[extname(path).toLowerCase()] ?? 'audio/mpeg'
   const audioUrl = await falLimit(() => uploadBytes(bytes, type))

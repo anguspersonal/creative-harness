@@ -12,13 +12,43 @@ function positiveInt(name: string, fallback: number): number {
   return n
 }
 
+export type Provider = 'google' | 'fal'
+
+const geminiApiKey = (env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '').trim()
+const vertexFlag = (env.GOOGLE_GENAI_USE_VERTEXAI || '').trim().toLowerCase()
+const googleProject = (env.GOOGLE_CLOUD_PROJECT || env.VERTEX_PROJECT || '').trim()
+const vertexAi =
+  vertexFlag === '1' ||
+  vertexFlag === 'true' ||
+  (vertexFlag !== '0' && vertexFlag !== 'false' && Boolean(googleProject) && !geminiApiKey)
+const falKey = (env.FAL_KEY ?? '').trim()
+
+function detectProvider(): Provider {
+  const explicit = (env.PROVIDER || '').trim().toLowerCase()
+  if (explicit === 'fal') return 'fal'
+  if (explicit === 'google') return 'google'
+  if (geminiApiKey || vertexAi) return 'google'
+  if (falKey) return 'fal'
+  return 'google'
+}
+
+const provider = detectProvider()
+const hasCredentials =
+  provider === 'google' ? Boolean(geminiApiKey || vertexAi) : Boolean(falKey)
+
 export const config = {
-  falKey: env.FAL_KEY ?? '',
+  provider,
+  geminiApiKey,
+  vertexAi,
+  googleProject,
+  googleLocation: (env.GOOGLE_CLOUD_LOCATION || env.VERTEX_LOCATION || 'global').trim(),
+  lyriaLocation: (env.GOOGLE_LYRIA_LOCATION || 'us-central1').trim(),
+  falKey,
   // Mock mode: no network, deterministic fake LLM + placeholder media.
-  // On by default when there is no FAL_KEY, so the UI always runs.
-  mock: env.MOCK === '1' || (!env.FAL_KEY && env.MOCK !== '0'),
-  // fal starts new accounts at 2 concurrent requests. Raise once your dashboard says so.
-  concurrency: positiveInt('CONCURRENCY', 2),
+  // On by default when no provider credentials are set, so the UI and tests always run offline.
+  mock: env.MOCK === '1' || (!hasCredentials && env.MOCK !== '0'),
+  // Google/Vertex handles 4 concurrent calls comfortably; fal starts new accounts at 2.
+  concurrency: positiveInt('CONCURRENCY', provider === 'google' ? 4 : 2),
   port: positiveInt('PORT', 3000),
   runsDir: env.RUNS_DIR ?? 'runs',
   // Inside the hackathon repo (harness/ next to briefs/ and outputs/) results go to ../outputs, where judges look.

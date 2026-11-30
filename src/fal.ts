@@ -37,6 +37,13 @@ export function observeFal(fn: FalObserver | undefined): void {
   falObserver = fn
 }
 
+export function startObservedCall(
+  endpoint: string,
+  input: Record<string, unknown>,
+): ((outcome: FalOutcome) => void) | undefined {
+  return falObserver?.(endpoint, input)
+}
+
 export async function callFal(endpoint: string, input: Record<string, unknown>, opts: CallOptions = {}): Promise<FalResult> {
   if (!configured) {
     if (!config.falKey) throw new Error('FAL_KEY is not set. Add it to .env or run with MOCK=1.')
