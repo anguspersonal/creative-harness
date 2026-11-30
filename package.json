@@ -3,18 +3,25 @@
   "type": "module",
   "scripts": {
     "dev": "bun --watch src/server.ts",
+    "film": "bun scripts/film.ts",
     "start": "bun src/server.ts",
     "harness": "bun src/cli.ts",
     "smoke": "bun scripts/smoke.ts",
     "compare": "bun scripts/compare.ts",
     "recritique": "bun scripts/recritique.ts",
-    "verify-video": "bun scripts/verify-video.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "check": "tsc --noEmit && bun test"
   },
   "dependencies": {
     "@fal-ai/client": "^1.11.0",
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/fraunces": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.63.2",
+    "simple-icons": "^16.38.1",
     "zod": "^3.25.0"
   },
   "devDependencies": {

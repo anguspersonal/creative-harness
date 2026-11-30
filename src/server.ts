@@ -1,8 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { config, defaultOptions, sanitiseOptions } from './config.ts'
+import { REPO_ROOT } from './film/pipeline.ts'
+import { postHooks } from './film/post.ts'
+import { createFilmWeb } from './film/web.ts'
 import { startRun } from './harness/loop.ts'
 import { getRun, listRuns, reconcileOrphanedRuns } from './trace.ts'
-import { ffmpegAvailable } from './video/clip.ts'
 
 // Minimal API + static UI. The UI polls /api/runs/:id, which is the whole trace.
 // For the live demo use `bun run start` (no --watch): a file save would restart the
@@ -13,18 +16,34 @@ const json = (data: unknown, status = 200) => Response.json(data, { status })
 const orphaned = reconcileOrphanedRuns()
 if (orphaned) console.log(`marked ${orphaned} interrupted run(s) as error`)
 
+const film = createFilmWeb({
+  archiveRunsDir: resolve(import.meta.dir, '..', 'runs'),
+  briefsDir: join(REPO_ROOT, 'briefs'),
+  hooks: postHooks(),
+  outputsDir: join(REPO_ROOT, 'outputs'),
+  runsDir: config.runsDir,
+})
+
 const server = Bun.serve({
+  hostname: '127.0.0.1',
   port: config.port,
   routes: {
+    ...film.routes,
     // Served per request so UI edits show on refresh without a restart.
     '/': () => new Response(Bun.file('public/index.html')),
-    '/api/health': () => json({ mock: config.mock, concurrency: config.concurrency, defaults: defaultOptions, ffmpeg: ffmpegAvailable() }),
+    '/api/health': () => json({ mock: config.mock, concurrency: config.concurrency, defaults: defaultOptions }),
     '/api/briefs': () => {
       const files = safeList('briefs').filter((f) => f.endsWith('.md'))
       return json(files.map((f) => ({ name: f, text: readFileSync(`briefs/${f}`, 'utf8') })))
     },
     '/api/runs': {
-      GET: () => json(listRuns()),
+      GET: () =>
+        json(
+          listRuns().map((r) => ({
+            ...r,
+            mode: getRun(r.id)?.options.mode,
+          })),
+        ),
       POST: async (req) => {
         const body: unknown = await req.json().catch(() => null)
         const { brief, options } = (body && typeof body === 'object' ? body : {}) as { brief?: unknown; options?: unknown }
@@ -44,7 +63,7 @@ const server = Bun.serve({
   error: (err) => json({ error: err.message }, 500),
 })
 
-console.log(`creative-harness on http://localhost:${server.port} (${config.mock ? 'MOCK mode' : 'live fal'}, concurrency ${config.concurrency})`)
+console.log(`creative-harness on http://127.0.0.1:${server.port} (${config.mock ? 'MOCK mode' : 'live fal'}, concurrency ${config.concurrency})`)
 
 function safeList(dir: string) {
   try {

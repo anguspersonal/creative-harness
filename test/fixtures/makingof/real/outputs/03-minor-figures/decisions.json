@@ -1,0 +1,420 @@
+[
+  {
+    "at": "2026-11-28T13:23:10.708Z",
+    "decision": "APPROVED",
+    "detail": {
+      "round": 1,
+      "ticket": {
+        "because": [
+          "Skater loses traction on a slick painted car park line at speed and falls.",
+          "Delivers immediate physical motion to anchor viewer attention before deadpan stillness."
+        ],
+        "decision": "APPROVED",
+        "ifCut": "The film loses the physical instability that provides the contrast and setup for the punchline.",
+        "job": "set-up",
+        "mustShow": [
+          "skater legs kicking up as body hits car park tarmac",
+          "skateboard wheel spinning in air",
+          "empty asphalt ground with white painted bay markings"
+        ],
+        "realLife": "Skaters routinely slip and wipe out when hitting smooth painted surface markings.",
+        "shotId": "s1"
+      }
+    },
+    "reasons": [
+      "Skater loses traction on a slick painted car park line at speed and falls.",
+      "Delivers immediate physical motion to anchor viewer attention before deadpan stillness."
+    ],
+    "stage": "treatment",
+    "subject": "c2/s1"
+  },
+  {
+    "at": "2026-11-28T13:23:10.708Z",
+    "decision": "REWRITE",
+    "detail": {
+      "round": 1,
+      "ticket": {
+        "because": [
+          "Camera redirects attention from the wipeout to reveal the undisturbed carton on the bollard.",
+          "Introduces the Minor Figures lilac chai carton upright, crisp, and intact.",
+          "Connects the skater's staging area to the location of her accident."
+        ],
+        "decision": "REWRITE",
+        "ifCut": "The joke collapses because the contrast between fallen human and standing carton is never established.",
+        "job": "turn",
+        "mustShow": [
+          "lilac Minor Figures chai carton standing upright on circular concrete bollard",
+          "sprawled skater visible on ground in background or side frame",
+          "camera pushing smoothly toward the carton"
+        ],
+        "note": "Rework the shot (the product is placed and not used)",
+        "realLife": "An object resting on a flat bollard remains motionless if the fall does not impact it.",
+        "shotId": "s2"
+      }
+    },
+    "reasons": [
+      "Camera redirects attention from the wipeout to reveal the undisturbed carton on the bollard.",
+      "Introduces the Minor Figures lilac chai carton upright, crisp, and intact.",
+      "Connects the skater's staging area to the location of her accident.",
+      "Rework the shot (the product is placed and not used)"
+    ],
+    "stage": "treatment",
+    "subject": "c2/s2"
+  },
+  {
+    "at": "2026-11-28T13:23:10.708Z",
+    "decision": "REWRITE",
+    "detail": {
+      "round": 1,
+      "ticket": {
+        "because": [
+          "Ambient wind blows across the open car park while the skater remains down.",
+          "Reinforces product steadiness under environmental forces that shift everything around it."
+        ],
+        "decision": "REWRITE",
+        "ifCut": "The film skips the escalation of the balance gag, moving straight from the fall to the drink.",
+        "job": "proof",
+        "mustShow": [
+          "windblown dust and dry leaves sweeping past concrete bollard",
+          "lilac chai carton completely motionless on bollard surface",
+          "skater lying still in soft focus background"
+        ],
+        "note": "Add a visible loose item like a skate tool or beanie tumbling past in the wind to emphasize the carton's unnatural stability. (the product is placed and not used)",
+        "realLife": "A lightweight cardboard carton exposed on an elevated post typically wobbles in blowing wind.",
+        "shotId": "s3"
+      }
+    },
+    "reasons": [
+      "Ambient wind blows across the open car park while the skater remains down.",
+      "Reinforces product steadiness under environmental forces that shift everything around it.",
+      "Add a visible loose item like a skate tool or beanie tumbling past in the wind to emphasize the carton's unnatural stability. (the product is placed and not used)"
+    ],
+    "stage": "treatment",
+    "subject": "c2/s3"
+  },
+  {
+    "at": "2026-11-28T13:23:10.708Z",
+    "decision": "APPROVED",
+    "detail": {
+      "round": 1,
+      "ticket": {
+        "because": [
+          "Skater sits up, laughs off the crash, and reaches for the drink she staged.",
+          "Shows the carton in active use as a functional, pourable beverage.",
+          "The skater's relaxed reaction validates the endline 'Steadier than you' with good humor."
+        ],
+        "decision": "APPROVED",
+        "ifCut": "The product remains an inert display prop and the skater never recovers, leaving the narrative unresolved.",
+        "job": "payoff",
+        "mustShow": [
+          "hand lifting lilac chai carton off concrete bollard",
+          "chai liquid pouring out of spout",
+          "skater sitting up and smiling in soft focus background"
+        ],
+        "realLife": "A fallen skater recovering and pouring a drink from a pre-placed carton.",
+        "shotId": "s4"
+      }
+    },
+    "reasons": [
+      "Skater sits up, laughs off the crash, and reaches for the drink she staged.",
+      "Shows the carton in active use as a functional, pourable beverage.",
+      "The skater's relaxed reaction validates the endline 'Steadier than you' with good humor."
+    ],
+    "stage": "treatment",
+    "subject": "c2/s4"
+  },
+  {
+    "at": "2026-11-28T13:23:10.708Z",
+    "decision": "KEEP",
+    "detail": {
+      "advice": false,
+      "round": 1,
+      "ticket": {
+        "adds": "a joke",
+        "decision": "KEEP",
+        "kind": "end",
+        "reasons": [],
+        "ref": "end",
+        "text": "Steadier than you."
+      }
+    },
+    "reasons": [],
+    "stage": "script",
+    "subject": "c2/end/end"
+  },
+  {
+    "at": "2026-11-28T13:23:16.545Z",
+    "decision": "APPROVED",
+    "detail": {
+      "round": 1,
+      "ticket": {
+        "because": [
+          "Coworker spots their oat milk carton in a communal office fridge and grabs it out to secure it.",
+          "Introduces the Minor Figures carton as a coveted office commodity.",
+          "Establishes territorial office fridge dynamics immediately."
+        ],
+        "decision": "APPROVED",
+        "ifCut": "The setup showing where the milk was hidden and the urgency of retrieving it is lost.",
+        "job": "set-up",
+        "mustShow": [
+          "Hand reaches into communal fridge shelf",
+          "Carton pulled out from between lunchbox and yoghurt",
+          "Post-it note flutters down from the shelf"
+        ],
+        "realLife": "Grabbing milk out of an office fridge is completely standard behavior.",
+        "shotId": "s1"
+      }
+    },
+    "reasons": [
+      "Coworker spots their oat milk carton in a communal office fridge and grabs it out to secure it.",
+      "Introduces the Minor Figures carton as a coveted office commodity.",
+      "Establishes territorial office fridge dynamics immediately."
+    ],
+    "stage": "treatment",
+    "subject": "c3/s1"
+  },
+  {
+    "at": "2026-11-28T13:23:16.545Z",
+    "decision": "APPROVED",
+    "detail": {
+      "round": 1,
+      "ticket": {
+        "because": [
+          "Coworker marks their name onto the carton to stake legal ownership against milk thieves.",
+          "Shows carton packaging up close, highlighting the pack surface being claimed.",
+          "Directly sets up the endline concept of claiming the product."
+        ],
+        "decision": "APPROVED",
+        "ifCut": "Loses the literal act of claiming that gives meaning to the endline.",
+        "job": "turn",
+        "mustShow": [
+          "Permanent marker tip pressed against carton top",
+          "Thick marker letters visibly drawn across the pack",
+          "Kitchen counter with mug stand and kitchen roll"
+        ],
+        "realLife": "Writing names on communal fridge items with marker is ubiquitous office culture.",
+        "shotId": "s2"
+      }
+    },
+    "reasons": [
+      "Coworker marks their name onto the carton to stake legal ownership against milk thieves.",
+      "Shows carton packaging up close, highlighting the pack surface being claimed.",
+      "Directly sets up the endline concept of claiming the product."
+    ],
+    "stage": "treatment",
+    "subject": "c3/s2"
+  },
+  {
+    "at": "2026-11-28T13:23:16.545Z",
+    "decision": "APPROVED",
+    "detail": {
+      "round": 1,
+      "ticket": {
+        "because": [
+          "Coworker hides the freshly labeled carton back into its defensive gap.",
+          "Hero placement of the carton standing distinct against drab generic fridge clutter."
+        ],
+        "decision": "APPROVED",
+        "ifCut": "Loses the visual proof of returning the prize to the communal warzone.",
+        "job": "proof",
+        "mustShow": [
+          "Carton wedged tightly between lunchbox and yoghurt",
+          "Hand releasing the carton into the shelf space",
+          "Black marker name visibly on the carton"
+        ],
+        "realLife": "Returning labeled groceries to the fridge shelf.",
+        "shotId": "s3"
+      }
+    },
+    "reasons": [
+      "Coworker hides the freshly labeled carton back into its defensive gap.",
+      "Hero placement of the carton standing distinct against drab generic fridge clutter."
+    ],
+    "stage": "treatment",
+    "subject": "c3/s3"
+  },
+  {
+    "at": "2026-11-28T13:23:16.545Z",
+    "decision": "REWRITE",
+    "detail": {
+      "round": 1,
+      "ticket": {
+        "because": [
+          "Coworker hesitates and holds the door ajar for a final paranoid check before letting it shut.",
+          "Shows the claimed carton protected inside the fridge as the door seals.",
+          "Provides a lingering comedic beat of office paranoia before the endline hits."
+        ],
+        "decision": "REWRITE",
+        "ifCut": "Cuts abruptly on the carton insertion rather than landing a comic character beat.",
+        "job": "payoff",
+        "mustShow": [
+          "Fridge interior visible as door swings inward",
+          "Hand catches edge of fridge door before it latches",
+          "Door finally clicks completely shut"
+        ],
+        "note": "Show a fleeting reflection or shadow of an approaching coworker in the fridge door glass before it clicks shut. (the product is placed and not used)",
+        "realLife": "Office workers often double-check communal appliances when guarding valued goods.",
+        "shotId": "s4"
+      }
+    },
+    "reasons": [
+      "Coworker hesitates and holds the door ajar for a final paranoid check before letting it shut.",
+      "Shows the claimed carton protected inside the fridge as the door seals.",
+      "Provides a lingering comedic beat of office paranoia before the endline hits.",
+      "Show a fleeting reflection or shadow of an approaching coworker in the fridge door glass before it clicks shut. (the product is placed and not used)"
+    ],
+    "stage": "treatment",
+    "subject": "c3/s4"
+  },
+  {
+    "at": "2026-11-28T13:23:16.545Z",
+    "decision": "KEEP",
+    "detail": {
+      "advice": false,
+      "round": 1,
+      "ticket": {
+        "adds": "a reason",
+        "decision": "KEEP",
+        "kind": "end",
+        "reasons": [],
+        "ref": "end",
+        "text": "Claim it before someone else does."
+      }
+    },
+    "reasons": [],
+    "stage": "script",
+    "subject": "c3/end/end"
+  },
+  {
+    "at": "2026-11-28T13:23:27.749Z",
+    "decision": "REWRITE",
+    "reasons": [
+      "- s4: REWRITE. Show a fleeting reflection or shadow of an approaching coworker in the fridge door glass before it clicks shut. (the product is placed and not used)"
+    ],
+    "stage": "treatment",
+    "subject": "c3"
+  },
+  {
+    "at": "2026-11-28T13:23:40.958Z",
+    "decision": "REWRITE",
+    "reasons": [
+      "- s2: REWRITE. Rework the shot (the product is placed and not used)\n- s3: REWRITE. Add a visible loose item like a skate tool or beanie tumbling past in the wind to emphasize the carton's unnatural stability. (the product is placed and not used)"
+    ],
+    "stage": "treatment",
+    "subject": "c2"
+  },
+  {
+    "at": "2026-11-28T13:23:48.020Z",
+    "decision": "SKIPPED",
+    "reasons": [
+      "script check: over 20267 ms: no answer after 20267 ms",
+      "went ahead unsigned"
+    ],
+    "stage": "treatment",
+    "subject": "c3"
+  },
+  {
+    "at": "2026-11-28T13:23:48.020Z",
+    "decision": "SKIPPED",
+    "reasons": [
+      "treatment check: over 7059 ms: no answer after 7059 ms",
+      "went ahead unsigned"
+    ],
+    "stage": "treatment",
+    "subject": "c2"
+  },
+  {
+    "at": "2026-11-28T13:23:48.021Z",
+    "decision": "SKIPPED",
+    "reasons": [
+      "cards are not drawn yet: the film plays as voice"
+    ],
+    "stage": "titles",
+    "subject": "c2"
+  },
+  {
+    "at": "2026-11-28T13:26:26.762Z",
+    "decision": "SKIPPED",
+    "reasons": [
+      "frame check: over 45000 ms: no answer after 45000 ms",
+      "still passed unchecked"
+    ],
+    "stage": "storyboard",
+    "subject": "s1"
+  },
+  {
+    "at": "2026-11-28T13:26:26.762Z",
+    "decision": "SKIPPED",
+    "reasons": [
+      "frame check: over 45000 ms: no answer after 45000 ms",
+      "still passed unchecked"
+    ],
+    "stage": "storyboard",
+    "subject": "s2"
+  },
+  {
+    "at": "2026-11-28T13:26:26.762Z",
+    "decision": "SKIPPED",
+    "reasons": [
+      "frame check: over 45000 ms: no answer after 45000 ms",
+      "still passed unchecked"
+    ],
+    "stage": "storyboard",
+    "subject": "s3"
+  },
+  {
+    "at": "2026-11-28T13:26:26.762Z",
+    "decision": "SKIPPED",
+    "reasons": [
+      "frame check: over 45000 ms: no answer after 45000 ms",
+      "still passed unchecked"
+    ],
+    "stage": "storyboard",
+    "subject": "s4"
+  },
+  {
+    "at": "2026-11-28T13:28:49.849Z",
+    "decision": "SKIPPED",
+    "reasons": [
+      "clip check off: 47 to 90 s a clip"
+    ],
+    "stage": "shoot",
+    "subject": "clips"
+  },
+  {
+    "at": "2026-11-28T13:28:50.139Z",
+    "decision": "SKIPPED supers",
+    "reasons": [
+      "-78s left, share is 20s"
+    ],
+    "stage": "titles",
+    "subject": "supers"
+  },
+  {
+    "at": "2026-11-28T13:28:50.140Z",
+    "decision": "SKIPPED titles",
+    "reasons": [
+      "-78s left, share is 15s"
+    ],
+    "stage": "titles",
+    "subject": "titles"
+  },
+  {
+    "at": "2026-11-28T13:28:50.141Z",
+    "decision": "NO SOUND",
+    "reasons": [
+      "too little time"
+    ],
+    "stage": "sound",
+    "subject": "music"
+  },
+  {
+    "at": "2026-11-28T13:29:14.573Z",
+    "decision": "SKIPPED",
+    "reasons": [
+      "final check: -103s left, needs 40s"
+    ],
+    "stage": "final",
+    "subject": "film"
+  }
+]

@@ -1,0 +1,1500 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Film unit · No Slop Allowed</title>
+<style>
+@font-face {
+  font-family: "Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/film/fonts/mono-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plex Mono";
+  font-weight: 600;
+  font-display: swap;
+  src: url("/film/fonts/mono-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Slate";
+  font-weight: 600;
+  font-display: swap;
+  src: url("/film/fonts/condensed-600.woff2") format("woff2");
+}
+:root {
+  --paper: #f4f5f6;
+  --sheet: #fbfbfc;
+  --ink: #121417;
+  --mid: #555b62;
+  --rule: #c3c8cd;
+  --hair: #dde0e3;
+  --wash: #e9ebed;
+  --tally: #b42318;
+  --mono: "Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --slate: "Slate", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial,
+    sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 14px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+[hidden] { display: none !important; }
+h1, h2, h3 { margin: 0; font-weight: 600; }
+a { color: var(--ink); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, select:focus-visible,
+textarea:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.mono { font-family: var(--mono); }
+.label {
+  display: block;
+  font: 600 11px/1.3 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--mid);
+}
+.head {
+  font: 600 15px/1.2 var(--slate);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+/* masthead */
+.mast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 24px;
+  padding: 14px 24px 12px;
+  border-bottom: 2px solid var(--ink);
+  background: var(--sheet);
+}
+.mast h1 {
+  font: 600 30px/1 var(--slate);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.mast .sub { font: 400 12px/1.4 var(--mono); color: var(--mid); }
+.mast .meta {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font: 400 12px/1.4 var(--mono);
+  color: var(--mid);
+}
+.mast .mode .narrow { display: none; }
+@media (max-width: 479px) {
+  .mast .mode .wide { display: none; }
+  .mast .mode .narrow { display: inline; }
+}
+.mast .mode {
+  white-space: nowrap;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  padding: 0 6px;
+}
+
+/* page grid */
+.page {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr) 300px;
+  grid-template-areas: "desk main sched";
+  align-items: start;
+}
+.page.no-sched { grid-template-columns: 340px minmax(0, 1fr); }
+.page.no-sched { grid-template-areas: "desk main"; }
+.desk {
+  grid-area: desk;
+  border-right: 1px solid var(--rule);
+  min-height: calc(100vh - 62px);
+}
+main { grid-area: main; min-width: 0; }
+.sched {
+  grid-area: sched;
+  border-left: 1px solid var(--rule);
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+}
+.block { padding: 18px 24px 22px; border-bottom: 1px solid var(--rule); }
+.block > .head { margin-bottom: 12px; }
+
+/* composer */
+.field { display: grid; gap: 6px; margin-bottom: 12px; }
+select, textarea {
+  width: 100%;
+  font: 13px/1.5 var(--sans);
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+}
+select { padding: 7px 8px; }
+textarea {
+  min-height: 210px;
+  padding: 10px;
+  resize: vertical;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+textarea[readonly] { background: var(--wash); color: var(--mid); }
+.under {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 11px/1.4 var(--mono);
+  color: var(--mid);
+}
+.under .over { color: var(--ink); font-weight: 700; }
+button {
+  font: 600 14px/1 var(--slate);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.make {
+  width: 100%;
+  margin-top: 14px;
+  padding: 13px 16px;
+  color: var(--sheet);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+}
+.make:hover { background: #2a2e33; }
+.make:disabled { cursor: not-allowed; background: var(--mid); }
+.notice {
+  margin: 10px 0 0;
+  min-height: 1.4em;
+  font: 400 12px/1.4 var(--mono);
+  color: var(--mid);
+}
+.notice.bad { color: var(--ink); font-weight: 600; }
+
+/* film list */
+.films { list-style: none; margin: 0; padding: 0; }
+.films li + li { border-top: 1px solid var(--hair); }
+.films a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  padding: 8px 0;
+  text-decoration: none;
+}
+.films a:hover .name { text-decoration: underline; }
+.films a[aria-current] .name { font-weight: 700; }
+.films .name {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.films .when, .films .src {
+  font: 400 11px/1.3 var(--mono);
+  color: var(--mid);
+}
+.films .src { text-align: right; }
+.empty-line { font: 400 12px/1.5 var(--mono); color: var(--mid); }
+
+/* status words */
+.status {
+  font: 600 11px/1.3 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-align: right;
+}
+.status.running { color: var(--ink); }
+.status.running::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  background: var(--ink);
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+.status.error { text-decoration: underline; text-decoration-thickness: 2px; }
+
+/* empty state */
+.lede {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.lede + .lede { margin-top: 10px; color: var(--mid); font-size: 14px; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left;
+  font: 600 11px/1.3 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--mid);
+  padding: 0 12px 6px 0;
+  border-bottom: 1px solid var(--ink);
+}
+td {
+  vertical-align: top;
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--hair);
+  overflow-wrap: anywhere;
+}
+td.n, td.tc { font: 400 12px/1.6 var(--mono); color: var(--mid); }
+td.n, td.tc { white-space: nowrap; }
+td.tc { min-width: 7ch; font-variant-numeric: tabular-nums; }
+.ledger td.what { padding-right: 16px; text-wrap: pretty; }
+.ledger-order {
+  margin-left: 10px;
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--mid);
+}
+.crew td.dept { font: 600 12px/1.6 var(--mono); white-space: nowrap; }
+.crew td.who { font-weight: 600; white-space: nowrap; }
+.legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0 28px;
+}
+.legend div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.legend p { margin: 0; color: var(--mid); font-size: 13px; }
+
+/* verdict stamps */
+.v {
+  display: inline-block;
+  font: 600 11.5px/1.25 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.v.approved { color: var(--sheet); background: var(--ink); }
+.v.rejected { color: var(--tally); border: 2px solid var(--tally); }
+.v.reshoot { border: 1px dashed var(--ink); }
+.v.cut {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  border: 1px solid var(--ink);
+  padding: 1px 6px;
+}
+.v.fallback { border: 3px double var(--ink); padding: 1px 5px; }
+.v.skipped { color: var(--mid); font-weight: 400; padding-left: 0; }
+.v.skipped::before { content: "["; }
+.v.skipped::after { content: "]"; }
+.v.keep { border: 1px solid var(--ink); padding: 1px 6px; }
+.times { font: 600 12px/1 var(--mono); margin-left: 6px; }
+.shipped { margin: 14px 0 0; font: 600 13px/1.4 var(--mono); }
+.v.planned { font-weight: 400; padding-left: 0; }
+.v.planned::before { content: "["; }
+.v.planned::after { content: "]"; }
+
+/* slate */
+.slate {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
+  border-bottom: 2px solid var(--ink);
+  background: var(--sheet);
+}
+.slate > div {
+  padding: 10px 14px 11px;
+  border-right: 1px solid var(--rule);
+  min-width: 0;
+}
+.slate > div:first-child { padding-left: 24px; }
+.slate > div:last-child { border-right: 0; }
+.slate .val {
+  display: block;
+  margin-top: 3px;
+  font: 600 15px/1.25 var(--mono);
+  overflow-wrap: anywhere;
+}
+.slate .brand {
+  font: 600 24px/1.1 var(--slate);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.slate .val.running { color: var(--ink); font-weight: 700; }
+.brief-text {
+  margin: 0;
+  max-width: 75ch;
+  font: 400 12.5px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* screening room */
+.screen {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.player {
+  width: 300px;
+  aspect-ratio: 9 / 16;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+}
+.player video { display: block; width: 100%; height: 100%; }
+.facts { min-width: 0; }
+.facts h3 {
+  font: 600 26px/1.15 var(--slate);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 18px;
+}
+.figures div { padding: 10px 12px 10px 0; min-width: 0; }
+.figures div + div { padding-left: 12px; border-left: 1px solid var(--hair); }
+.figures .big { display: block; font: 600 22px/1.2 var(--mono); }
+.tally-table td { padding: 6px 12px 6px 0; }
+.tally-table td.count {
+  width: 4ch;
+  text-align: right;
+  font: 600 13px/1.6 var(--mono);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 16px;
+  font: 400 13px/1.4 var(--mono);
+}
+.halt {
+  border: 2px solid var(--ink);
+  padding: 16px 18px;
+  max-width: 70ch;
+  background: var(--sheet);
+}
+.halt .label { color: var(--ink); }
+.halt p { margin: 8px 0 0; }
+.halt .line { font: 600 14px/1.5 var(--mono); overflow-wrap: anywhere; }
+.waiting { margin: 0; color: var(--mid); max-width: 60ch; }
+
+/* call sheet */
+.sheet {
+  border: 1px solid var(--ink);
+  background: var(--sheet);
+  margin-bottom: 18px;
+}
+.sheet header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ink);
+}
+.sheet dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  margin: 0;
+}
+.sheet dl div {
+  padding: 8px 12px 10px;
+  border-bottom: 1px solid var(--hair);
+  border-right: 1px solid var(--hair);
+  min-width: 0;
+}
+.sheet dd { margin: 3px 0 0; overflow-wrap: anywhere; }
+
+/* ledger */
+.ledger td.verdict { width: 1%; white-space: nowrap; }
+.ledger td.dept {
+  width: 1%;
+  white-space: nowrap;
+  font: 400 12px/1.6 var(--mono);
+}
+.ledger .subject { font: 600 12px/1.6 var(--mono); }
+.ledger .why { margin: 2px 0 0; padding: 0; list-style: none; }
+.ledger .why li + li { color: var(--mid); font-size: 13px; }
+.ledger .why li { overflow-wrap: anywhere; }
+.ledger td.pic { width: 1%; padding-right: 0; }
+.ledger td.pic a { display: block; }
+.ledger td.pic img {
+  display: block;
+  width: 54px;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+  background: var(--wash);
+}
+.ledger tr.fresh td.n { color: var(--ink); font-weight: 600; }
+.ledger tr.fresh td.n::before { content: "\25B8 "; }
+.ledger .why li.none { color: var(--mid); font-style: italic; }
+.count-note { font: 400 12px/1.4 var(--mono); color: var(--mid); }
+
+/* frames */
+.reel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 16px 14px;
+}
+.reel figure { margin: 0; min-width: 0; }
+.reel .tile {
+  aspect-ratio: 9 / 16;
+  border: 1px solid var(--rule);
+  background: var(--wash);
+  overflow: hidden;
+}
+.reel img, .reel video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.reel .away {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 100%;
+  padding: 10px;
+  font: 400 11px/1.4 var(--mono);
+  color: var(--mid);
+}
+.reel figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 5px;
+  font: 400 11px/1.3 var(--mono);
+  overflow-wrap: anywhere;
+}
+.reel figcaption span:last-child { color: var(--mid); }
+
+/* schedule */
+.clock .time {
+  display: block;
+  margin-top: 4px;
+  font: 600 34px/1.05 var(--mono);
+  letter-spacing: -.01em;
+}
+.clock .time.over { text-decoration: underline; }
+.clock .sub {
+  margin: 6px 0 0;
+  font: 400 12px/1.5 var(--mono);
+  color: var(--mid);
+}
+.clock .spend {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hair);
+  font: 400 12px/1.4 var(--mono);
+}
+.rail { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.rail li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 0 8px;
+  padding: 7px 0 7px 10px;
+  border-bottom: 1px solid var(--hair);
+  border-left: 3px solid transparent;
+  margin-left: -13px;
+}
+.rail .n { font: 400 11px/1.5 var(--mono); color: var(--mid); }
+.rail .name { font: 600 12px/1.5 var(--mono); }
+.rail .who { grid-column: 2; font-size: 12px; color: var(--mid); }
+.rail .t {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  font: 400 12px/1.5 var(--mono);
+  text-align: right;
+}
+.rail li.pending .name, .rail li.pending .t { color: var(--mid); }
+.rail li.pending .name { font-weight: 400; }
+.rail li.skipped .name {
+  font-weight: 400;
+  color: var(--mid);
+  text-decoration: line-through;
+}
+.rail li.live { border-left-color: var(--ink); background: var(--sheet); }
+.rail li.live .name { font-weight: 700; }
+.rail li.live .t { color: var(--ink); font-weight: 700; }
+.rail li.stopped { border-left-color: var(--ink); }
+.rail li.stopped .t { color: var(--ink); font-weight: 700; }
+.rail-note { margin: 10px 0 0; font: 400 11px/1.5 var(--mono); color: var(--mid); }
+.log { list-style: none; margin: 0; padding: 0; }
+.log li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 8px;
+  padding: 3px 0;
+  font: 400 11px/1.45 var(--mono);
+  overflow-wrap: anywhere;
+}
+.log li .tc { color: var(--mid); }
+.log li.error { color: var(--ink); font-weight: 600; }
+.wire {
+  margin: 0;
+  padding: 8px 24px;
+  font: 400 12px/1.4 var(--mono);
+  color: var(--mid);
+  border-bottom: 1px solid var(--rule);
+  background: var(--sheet);
+}
+
+@media (max-width: 1180px) {
+  .page, .page.no-sched {
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-areas: "desk main" "sched main";
+  }
+  .sched { position: static; max-height: none; border-left: 0; }
+  .sched { border-right: 1px solid var(--rule); }
+  .desk { min-height: 0; }
+  .slate { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .slate > div:first-child { grid-column: 1 / -1; border-right: 0; }
+  .slate > div:first-child { border-bottom: 1px solid var(--rule); }
+  .slate > div:nth-child(2) { padding-left: 24px; }
+}
+@media (max-width: 760px) {
+  .mast { padding: 12px 16px 10px; }
+  .mast h1 { font-size: 26px; }
+  .mast .meta { margin-left: 0; width: 100%; }
+  .page, .page.no-sched {
+    display: flex;
+    flex-direction: column;
+  }
+  .desk, .sched, main { width: 100%; border: 0; }
+  .desk { order: 1; border-bottom: 2px solid var(--ink); }
+  main { order: 2; }
+  .sched { order: 3; border-top: 2px solid var(--ink); }
+  .page.running main, .page.done main { order: 0; }
+  .page.running .sched, .page.done .sched { order: 1; }
+  .page.running .desk, .page.done .desk { order: 2; }
+  .block { padding: 16px; }
+  .slate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .slate > div, .slate > div:nth-child(2) { padding: 9px 16px; }
+  .slate > div:nth-child(odd) { border-right: 0; }
+  .slate > div:nth-child(n + 2) { border-bottom: 1px solid var(--hair); }
+  .screen { grid-template-columns: minmax(0, 1fr); }
+  .player { width: min(100%, 300px); }
+  .figures .big { font-size: 18px; }
+  .crew thead { display: none; }
+  .crew tr {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    padding: 8px 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .crew td { border: 0; padding: 0 8px 0 0; }
+  .crew td.n { grid-row: 1 / span 3; }
+  .crew td.dept, .crew td.who { white-space: normal; }
+  .ledger thead { display: none; }
+  .ledger tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "verdict dept pic" "what what pic";
+    gap: 6px 10px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .ledger td { border: 0; padding: 0; width: auto; }
+  .ledger td.n, .ledger td.tc { display: none; }
+  .ledger td.verdict { grid-area: verdict; }
+  .ledger td.dept { grid-area: dept; }
+  .ledger td.what { grid-area: what; }
+  .ledger td.pic { grid-area: pic; align-self: start; }
+  .legend div { grid-template-columns: 104px minmax(0, 1fr); }
+  .reel { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <h1>Film unit</h1>
+  <span class="sub">No Slop Allowed &middot; production office</span>
+  <span class="meta">
+    <span id="mode" class="mode" hidden><span class="wide">Mock mode:
+      placeholder media, no spend</span><span class="narrow">Mock mode,
+      no spend</span></span>
+    <span id="today"></span>
+  </span>
+</header>
+
+<div class="page no-sched" id="page">
+  <aside class="desk">
+    <section class="block" aria-labelledby="brief-head">
+      <h2 class="head" id="brief-head">The brief</h2>
+      <div class="field">
+        <label class="label" for="starter">Starter brief</label>
+        <select id="starter">
+          <option value="">Write your own</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label" for="brief">A heading, a URL line, one
+          paragraph</label>
+        <textarea id="brief" spellcheck="true"
+          placeholder="# Brand name&#10;&#10;URL: https://brand.example&#10;&#10;What the brand sells and to whom, in one paragraph."></textarea>
+        <div class="under">
+          <span id="chars">0 / 8000 characters</span>
+          <span>12 to 20 s, 9:16</span>
+        </div>
+      </div>
+      <button class="make" id="make" type="button">Make the film</button>
+      <p class="notice" id="notice" role="status" aria-live="polite"></p>
+    </section>
+    <section class="block" aria-labelledby="films-head">
+      <h2 class="head" id="films-head">On record</h2>
+      <ol class="films" id="films"></ol>
+      <p class="empty-line" id="films-empty" hidden>No films yet.</p>
+    </section>
+  </aside>
+
+  <main id="main">
+    <p class="wire" id="wire" role="status" aria-live="polite" hidden></p>
+
+    <div id="intro">
+      <section class="block">
+        <h2 class="head">How a film gets made here</h2>
+        <p class="lede">Paste a brief and press the button. Twelve
+          departments take it from the brand&rsquo;s own pages to a finished
+          vertical film of 12 to 20 seconds.</p>
+        <p class="lede">No department gets the whole job. Each makes one kind
+          of decision, and every decision goes on the record with its
+          reason. The record is the ledger under the film.</p>
+      </section>
+      <section class="block" aria-labelledby="crew-head">
+        <h2 class="head" id="crew-head">The crew, in running order</h2>
+        <table class="crew">
+          <thead>
+            <tr><th>No.</th><th>Department</th><th>Who</th>
+              <th>What they decide</th></tr>
+          </thead>
+          <tbody id="crew"></tbody>
+        </table>
+      </section>
+      <section class="block" aria-labelledby="legend-head">
+        <h2 class="head" id="legend-head">Verdicts on the record</h2>
+        <div class="legend" id="legend"></div>
+      </section>
+    </div>
+
+    <div id="record" hidden>
+      <div class="slate" id="slate"></div>
+      <section class="block" aria-labelledby="screen-head">
+        <h2 class="head" id="screen-head">Screening</h2>
+        <div id="screen"></div>
+      </section>
+      <section class="block" aria-labelledby="filed-head">
+        <h2 class="head" id="filed-head">Brief on file</h2>
+        <p class="brief-text" id="filed"></p>
+      </section>
+      <section class="block" aria-labelledby="ledger-head">
+        <h2 class="head" id="ledger-head">Decision ledger<span
+          class="ledger-order" id="ledger-order"></span></h2>
+        <div id="callsheet"></div>
+        <table class="ledger">
+          <thead>
+            <tr><th>No.</th><th>At</th><th>Verdict</th><th>Dept</th>
+              <th>Subject and reason</th><th><span class="label"
+                style="visibility:hidden">Still</span></th></tr>
+          </thead>
+          <tbody id="ledger"></tbody>
+        </table>
+        <p class="count-note" id="ledger-note"></p>
+      </section>
+      <section class="block" aria-labelledby="reel-head">
+        <h2 class="head" id="reel-head">Frames and clips</h2>
+        <div class="reel" id="reel"></div>
+        <p class="count-note" id="reel-note"></p>
+      </section>
+    </div>
+  </main>
+
+  <aside class="sched" id="sched" hidden>
+    <section class="block clock" aria-labelledby="clock-head">
+      <span class="label" id="clock-head">Budget clock</span>
+      <span class="time" id="clock">00:00</span>
+      <p class="sub" id="clock-sub"></p>
+      <div class="spend"><span>Spend so far (est.)</span>
+        <span id="spend">$0.00</span></div>
+    </section>
+    <section class="block" aria-labelledby="rail-head">
+      <h2 class="head" id="rail-head">Schedule</h2>
+      <ol class="rail" id="rail"></ol>
+      <p class="rail-note" id="rail-note"></p>
+    </section>
+    <section class="block" id="log-block" aria-labelledby="log-head">
+      <h2 class="head" id="log-head">Run log</h2>
+      <ol class="log" id="log"></ol>
+    </section>
+  </aside>
+</div>
+
+<script>
+'use strict'
+
+const MAX_BRIEF = 8000
+const POLL_MS = 1500
+const RETRY_MS = 3000
+
+const CREW = [
+  ['brand-kit', 'Researcher',
+    'Reads the brand’s own pages. Keeps product pictures, palette, ' +
+    'tone and the things that must not be invented.'],
+  ['concepts', 'Writers',
+    'Draft several ideas, each pushed along a different axis.'],
+  ['select', 'Judge',
+    'Runs ideas against each other in pairs, each match judged in both ' +
+    'orders. The top two go on.'],
+  ['treatment', 'Director',
+    'Writes the shots, their timings and the words for each finalist.'],
+  ['signoff', 'Script editor',
+    'Checks every shot. Approves it, sends it back for a rewrite, or ' +
+    'cuts it.'],
+  ['storyboard', 'Storyboard artist',
+    'Draws a still for every shot that survived.'],
+  ['showdown', 'Judge', 'Picks one board when more than one survives.'],
+  ['gate', 'Continuity',
+    'Checks every still for defects. Rejects, redraws or restages it.'],
+  ['voice', 'Voice', 'Records the spoken lines, when the film has any.'],
+  ['shoot', 'Camera', 'Animates each passed still into a clip.'],
+  ['assemble', 'Editor',
+    'Cuts clips, sound, supers and the end card into one film.'],
+  ['final-check', 'Viewer',
+    'Watches the cut and files notes. The film ships either way.'],
+]
+
+const LEGEND = [
+  ['approved', 'Approved', 'Passed the check. It goes ahead.'],
+  ['keep', 'Keep', 'Checked and left as written.'],
+  ['rejected', 'Rejected', 'Failed the check. The reason is on the record.'],
+  ['reshoot', 'Reshoot',
+    'Sent back to be made again. Also rewrite, reroll and restage.'],
+  ['cut', 'Cut', 'Taken out of the film.'],
+  ['fallback', 'Fallback',
+    'The planned route failed, so a simpler one took its place.'],
+  ['skipped', 'Skipped',
+    'Not run, most often for lack of time. The film goes on.'],
+  ['planned', 'Planned',
+    'A choice made and written down: a call sheet, a super, an end card.'],
+]
+
+const SHEET_LABELS = {
+  action: 'Action',
+  audience: 'Audience',
+  lead: 'Lead',
+  notes: 'Notes',
+  product: 'Product',
+  proof: 'Proof',
+  proposition: 'Proposition',
+  risks: 'Risks',
+  signOff: 'Sign-off',
+  sonicIdea: 'Sonic idea',
+  subject: 'Subject',
+  tempo: 'Tempo',
+  words: 'Words',
+}
+const SHEET_ORDER = Object.keys(SHEET_LABELS)
+
+const STATUS_WORD = { done: 'Wrapped', error: 'Halted', running: 'Rolling' }
+const ROLE = Object.fromEntries(CREW.map(([s, who]) => [s, who]))
+
+const ui = {
+  brief: document.getElementById('brief'),
+  callsheet: document.getElementById('callsheet'),
+  chars: document.getElementById('chars'),
+  clock: document.getElementById('clock'),
+  clockSub: document.getElementById('clock-sub'),
+  crew: document.getElementById('crew'),
+  filed: document.getElementById('filed'),
+  films: document.getElementById('films'),
+  filmsEmpty: document.getElementById('films-empty'),
+  intro: document.getElementById('intro'),
+  ledger: document.getElementById('ledger'),
+  ledgerNote: document.getElementById('ledger-note'),
+  ledgerOrder: document.getElementById('ledger-order'),
+  legend: document.getElementById('legend'),
+  log: document.getElementById('log'),
+  logBlock: document.getElementById('log-block'),
+  make: document.getElementById('make'),
+  mode: document.getElementById('mode'),
+  notice: document.getElementById('notice'),
+  page: document.getElementById('page'),
+  rail: document.getElementById('rail'),
+  railNote: document.getElementById('rail-note'),
+  record: document.getElementById('record'),
+  reel: document.getElementById('reel'),
+  reelNote: document.getElementById('reel-note'),
+  sched: document.getElementById('sched'),
+  screen: document.getElementById('screen'),
+  slate: document.getElementById('slate'),
+  spend: document.getElementById('spend'),
+  starter: document.getElementById('starter'),
+  today: document.getElementById('today'),
+  wire: document.getElementById('wire'),
+}
+
+const state = {
+  briefs: [],
+  busyId: null,
+  fetchedAt: 0,
+  id: null,
+  poll: null,
+  ledgerKey: '',
+  screenKey: '',
+  shownDecisions: -1,
+  shownMedia: new Map(),
+  view: null,
+}
+
+function el(tag, props, ...kids) {
+  const node = document.createElement(tag)
+  for (const [k, v] of Object.entries(props ?? {})) {
+    if (v === null || v === undefined || v === false) continue
+    if (k === 'class') node.className = v
+    else if (k === 'text') node.textContent = v
+    else node.setAttribute(k, v === true ? '' : String(v))
+  }
+  for (const kid of kids) {
+    if (kid === null || kid === undefined || kid === false) continue
+    node.append(typeof kid === 'string' ? document.createTextNode(kid) : kid)
+  }
+  return node
+}
+
+function two(n) {
+  return String(n).padStart(2, '0')
+}
+
+function clock(seconds) {
+  const s = Math.max(0, Math.round(seconds))
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const body = `${two(m)}:${two(s % 60)}`
+  return h ? `${h}:${body}` : body
+}
+
+function short(seconds) {
+  if (seconds < 60) return `${seconds.toFixed(1)}s`
+  return clock(seconds)
+}
+
+function ukDate(iso) {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}`
+}
+
+function ukStamp(iso) {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return `${ukDate(iso)} ${two(d.getHours())}:${two(d.getMinutes())}`
+}
+
+function money(usd) {
+  return `$${usd.toFixed(2)}`
+}
+
+function stamp(family, verdict) {
+  const fam = verdict === 'KEEP' ? 'keep'
+    : verdict === 'RUNG' ? 'planned' : family
+  return el('span', { class: `v ${fam}`, text: verdict })
+}
+
+function say(text, bad) {
+  ui.notice.textContent = text
+  ui.notice.classList.toggle('bad', Boolean(bad))
+}
+
+function wire(text) {
+  ui.wire.hidden = !text
+  ui.wire.textContent = text ?? ''
+}
+
+async function api(path, init) {
+  const res = await fetch(path, {
+    ...init,
+    cache: 'no-store',
+    signal: AbortSignal.timeout(8000),
+  })
+  const body = await res.json().catch(() => null)
+  return { body, ok: res.ok, status: res.status }
+}
+
+function renderIntro() {
+  CREW.forEach(([dept, who, what], i) => {
+    ui.crew.append(el('tr', null,
+      el('td', { class: 'n', text: two(i + 1) }),
+      el('td', { class: 'dept', text: dept }),
+      el('td', { class: 'who', text: who }),
+      el('td', { text: what })))
+  })
+  for (const [family, word, what] of LEGEND) {
+    ui.legend.append(el('div', null,
+      el('span', null, stamp(family, word)),
+      el('p', { text: what })))
+  }
+}
+
+function countChars() {
+  const n = ui.brief.value.length
+  ui.chars.textContent = `${n.toLocaleString('en-GB')} / 8,000 characters`
+  ui.chars.classList.toggle('over', n > MAX_BRIEF)
+}
+
+function setBusy(id) {
+  state.busyId = id
+  ui.make.disabled = Boolean(id)
+  ui.make.textContent = id ? 'Film in production' : 'Make the film'
+  ui.brief.readOnly = Boolean(id)
+  ui.starter.disabled = Boolean(id)
+}
+
+async function loadBriefs() {
+  const r = await api('/api/film-briefs').catch(() => null)
+  if (!r?.ok || !Array.isArray(r.body)) return
+  state.briefs = r.body
+  for (const b of r.body) {
+    const name = b.name.replace(/\.md$/, '').replace(/^\d+-/, '')
+    ui.starter.append(el('option', { text: name, value: b.name }))
+  }
+}
+
+async function loadHealth() {
+  const r = await api('/api/health').catch(() => null)
+  ui.mode.hidden = !r?.body?.mock
+}
+
+async function loadFilms() {
+  const r = await api('/api/films').catch(() => null)
+  if (!r?.ok || !Array.isArray(r.body)) return
+  ui.films.replaceChildren()
+  ui.filmsEmpty.hidden = r.body.length > 0
+  const running = r.body.find((f) => f.status === 'running')
+  setBusy(running ? running.id : null)
+  for (const f of r.body) {
+    const link = el('a', {
+      'aria-current': f.id === state.id ? 'page' : null,
+      href: `#${f.id}`,
+    },
+      el('span', { class: 'name', text: f.brand }),
+      el('span', {
+        class: `status ${f.status}`,
+        text: STATUS_WORD[f.status] ?? f.status,
+      }),
+      el('span', { class: 'when', text: f.startedAt ? ukStamp(f.startedAt)
+        : 'time not on record' }),
+      el('span', {
+        class: 'src',
+        text: f.source === 'repo' ? 'submission' : 'this page',
+      }))
+    ui.films.append(el('li', null, link))
+  }
+}
+
+function showIntro() {
+  state.id = null
+  stopPolling()
+  state.view = null
+  ui.intro.hidden = false
+  ui.record.hidden = true
+  ui.sched.hidden = true
+  ui.page.classList.add('no-sched')
+  ui.page.classList.remove('running', 'done')
+  wire('')
+  document.title = 'Film unit · No Slop Allowed'
+}
+
+function resetRecord() {
+  state.ledgerKey = ''
+  state.screenKey = ''
+  state.shownDecisions = -1
+  state.shownMedia = new Map()
+  ui.ledger.replaceChildren()
+  ui.reel.replaceChildren()
+  ui.callsheet.replaceChildren()
+  ui.screen.replaceChildren()
+}
+
+function slateCell(label, value, cls) {
+  return el('div', null,
+    el('span', { class: 'label', text: label }),
+    el('span', { class: `val ${cls ?? ''}`, text: value }))
+}
+
+function renderSlate(v) {
+  const scene = v.status === 'running'
+    ? (v.stage ?? 'starting')
+    : STATUS_WORD[v.status]
+  ui.slate.replaceChildren(
+    slateCell('Production', v.brand, 'brand'),
+    slateCell('Roll', v.runId ?? 'waiting'),
+    slateCell('Scene', scene, v.status === 'running' ? 'running' : ''),
+    slateCell('Date', v.startedAt ? ukDate(v.startedAt) : 'not on record'),
+    slateCell('Source',
+      v.source === 'repo' ? 'submission' : 'this page'))
+}
+
+function shippedText(v, seconds) {
+  const refused = v.decisions.filter((d) => d.family === 'rejected').length
+  const film = Number.isFinite(seconds) && seconds > 0
+    ? ` ${Math.round(seconds)} s film.` : ''
+  return `Shipped:${film} ${v.decisions.length} decisions, ` +
+    `${refused} refused.`
+}
+
+function factsFor(v) {
+  const counts = Object.entries(v.counts)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  const family = Object.fromEntries(v.decisions.map((d) =>
+    [d.verdict, d.family]))
+  const rows = counts.map(([verdict, n]) => el('tr', null,
+    el('td', null, stamp(family[verdict] ?? 'planned', verdict)),
+    el('td', { class: 'count', text: String(n) })))
+  const total = v.decisions.length
+  const shipped = v.status === 'done' && total
+    ? el('p', { class: 'shipped', text: shippedText(v) }) : null
+  return el('div', { class: 'facts' },
+    el('h3', { text: v.status === 'error' ? 'Halted' : v.brand }),
+    el('div', { class: 'figures' },
+      el('div', null, el('span', { class: 'label', text: 'Total time' }),
+        el('span', { class: 'big', text: clock(v.elapsedS) })),
+      el('div', null, el('span', { class: 'label', text: 'Spend (est.)' }),
+        el('span', { class: 'big', text: money(v.spendUsd) })),
+      el('div', null, el('span', { class: 'label', text: 'Decisions' }),
+        el('span', { class: 'big', text: String(total) }))),
+    shipped,
+    total
+      ? el('table', { class: 'tally-table' },
+        el('thead', null, el('tr', null, el('th', { text: 'Verdict' }),
+          el('th', { text: 'Count', style: 'text-align:right' }))),
+        el('tbody', null, ...rows))
+      : el('p', { class: 'waiting', text: 'This film was made before the ' +
+        'ledger existed, so no verdicts are on its record. Its trace ' +
+        'still holds every step.' }),
+    v.links ? el('div', { class: 'links' },
+      el('a', { href: v.links.traces, text: 'traces.json' }),
+      el('a', { href: v.links.decisions, text: 'decisions.json' }),
+      el('a', { download: `${v.slug}.mp4`, href: v.links.video,
+        text: 'final.mp4' })) : null)
+}
+
+function renderScreen(v) {
+  const key = `${v.id}:${v.status}:${v.links?.video ?? ''}`
+  if (key === state.screenKey) return
+  state.screenKey = key
+  if (v.status === 'done' && v.links) {
+    const video = el('video', {
+      'aria-label': `${v.brand}, finished film`,
+      controls: true,
+      playsinline: true,
+      preload: 'metadata',
+      src: v.links.video,
+    })
+    const facts = factsFor(v)
+    const note = facts.querySelector('.shipped')
+    const update = () => {
+      if (note) note.textContent = shippedText(v, video.duration)
+    }
+    video.addEventListener('loadedmetadata', update)
+    ui.screen.replaceChildren(el('div', { class: 'screen' },
+      el('div', { class: 'player' }, video), facts))
+    update()
+    return
+  }
+  if (v.status === 'error') {
+    ui.screen.replaceChildren(el('div', { class: 'halt' },
+      el('span', { class: 'label', text: 'Production halted' }),
+      el('p', { class: 'line', text: v.error ?? 'The run failed.' }),
+      el('p', { text: 'Every decision made before it stopped is in the ' +
+        'ledger below. The next brief can go in now.' })))
+    return
+  }
+  ui.screen.replaceChildren(el('p', { class: 'waiting', text: 'The film ' +
+    'plays here when the editor has cut it. Until then, watch the ' +
+    'schedule and the ledger fill.' }))
+}
+
+function sheetValue(value) {
+  if (Array.isArray(value)) return value.map(String).join(', ')
+  if (value && typeof value === 'object') {
+    return Object.entries(value).map(([k, x]) => `${k}: ${x}`).join('; ')
+  }
+  return String(value)
+}
+
+function renderCallSheet(v) {
+  if (!v.callSheet) {
+    ui.callsheet.replaceChildren()
+    return
+  }
+  const fields = v.callSheet.fields
+  const keys = [...SHEET_ORDER.filter((k) => k in fields),
+    ...Object.keys(fields).filter((k) => !SHEET_ORDER.includes(k))]
+  ui.callsheet.replaceChildren(el('article', { class: 'sheet' },
+    el('header', null,
+      el('span', { class: 'head', text: 'Call sheet' }),
+      el('span', { class: 'label', text: 'The plan every department ' +
+        'works to' })),
+    el('dl', null, ...keys.map((k) => el('div', null,
+      el('dt', { class: 'label', text: SHEET_LABELS[k] ?? k }),
+      el('dd', { text: sheetValue(fields[k]) }))))))
+}
+
+function atClock(v, iso) {
+  const t0 = v.startedAt ? Date.parse(v.startedAt) : NaN
+  const t = Date.parse(iso)
+  if (Number.isNaN(t0) || Number.isNaN(t)) return ''
+  return `+${clock((t - t0) / 1000)}`
+}
+
+function reasonsOf(d) {
+  return d.reasons.filter((r) => r.trim())
+}
+
+function groupDecisions(decisions) {
+  const groups = []
+  decisions.forEach((d, i) => {
+    const key = [d.verdict, d.stage, reasonsOf(d).join('\n')].join('\t')
+    const last = groups.at(-1)
+    if (last && last.key === key) last.items.push(d)
+    else groups.push({ items: [d], key, start: i })
+  })
+  return groups
+}
+
+function subjectsOf(items) {
+  const names = items.map((d) => d.subject)
+  if (names.length <= 4) return names.join(', ')
+  return `${names.slice(0, 4).join(', ')} +${names.length - 4} more`
+}
+
+function ledgerRow(v, g, fresh) {
+  const d = g.items[0]
+  const n = g.items.length
+  const image = g.items.find((x) => x.image)?.image
+  const pic = image
+    ? el('a', { href: image, 'aria-label': `Still for ${d.subject}` },
+      el('img', { alt: '', loading: 'lazy', src: image }))
+    : null
+  const reasons = reasonsOf(d)
+  const why = reasons.length
+    ? reasons.map((r) => el('li', { text: r }))
+    : [el('li', { class: 'none', text: 'no reason written' })]
+  const decided = n === 1 && d.decision !== d.verdict
+    ? el('div', { class: 'count-note', text: d.decision }) : null
+  return el('tr', { class: fresh ? 'fresh' : null },
+    el('td', { class: 'n', text: String(g.start + 1).padStart(3, '0') }),
+    el('td', { class: 'tc', text: atClock(v, d.at) }),
+    el('td', { class: 'verdict' }, stamp(d.family, d.verdict),
+      n > 1 ? el('span', { class: 'times', text: `×${n}` }) : null),
+    el('td', { class: 'dept', text: d.stage }),
+    el('td', { class: 'what' },
+      el('div', { class: 'subject', text: subjectsOf(g.items) }),
+      decided,
+      el('ul', { class: 'why' }, ...why)),
+    el('td', { class: 'pic' }, pic))
+}
+
+function renderLedger(v) {
+  const n = v.decisions.length
+  const running = v.status === 'running'
+  ui.ledgerNote.textContent = n ? '' : running
+    ? 'No verdicts yet. Each department files its decisions when it ' +
+      'finishes, so the first ones land after the treatment.'
+    : 'No decisions are on the record for this film.'
+  ui.ledgerOrder.textContent = n
+    ? (running ? 'newest first' : 'in order made') : ''
+  const key = `${n}:${v.status}`
+  if (key === state.ledgerKey) return
+  const before = state.shownDecisions
+  state.ledgerKey = key
+  state.shownDecisions = n
+  const groups = groupDecisions(v.decisions)
+  if (running) groups.reverse()
+  ui.ledger.replaceChildren(...groups.map((g) => ledgerRow(v, g,
+    running && before >= 0 && g.start + g.items.length > before)))
+}
+
+function tile(m) {
+  if (m.src && m.kind === 'video') {
+    return el('video', {
+      'aria-label': m.label,
+      controls: true,
+      muted: true,
+      playsinline: true,
+      preload: 'metadata',
+      src: m.src,
+    })
+  }
+  if (m.src || m.remote?.startsWith('data:')) {
+    return el('img', { alt: m.label, loading: 'lazy', src: m.src ?? m.remote })
+  }
+  return el('div', { class: 'away' },
+    el('span', { text: 'Held at the render service, not on this disk.' }),
+    el('a', { href: m.remote, rel: 'noreferrer', target: '_blank',
+      text: 'Open' }))
+}
+
+function renderReel(v) {
+  for (const m of v.media) {
+    if (state.shownMedia.has(m.id)) continue
+    const fig = el('figure', null,
+      el('div', { class: 'tile' }, tile(m)),
+      el('figcaption', null,
+        el('span', { text: m.label }),
+        el('span', { text: m.kind === 'video' ? 'clip' : 'still' })))
+    state.shownMedia.set(m.id, fig)
+    ui.reel.append(fig)
+  }
+  const stills = v.media.filter((m) => m.kind === 'image').length
+  const clips = v.media.length - stills
+  ui.reelNote.textContent = v.media.length
+    ? `${stills} still${stills === 1 ? '' : 's'}, ${clips} ` +
+      `clip${clips === 1 ? '' : 's'}.`
+    : v.status === 'running'
+      ? 'Stills appear when the storyboard artist starts drawing.'
+      : 'No frames are on the record for this film.'
+}
+
+function renderRail(v) {
+  ui.rail.replaceChildren(...v.stages.map((s, i) => {
+    let t = ''
+    if (s.state === 'pending') t = 'to come'
+    else if (s.state === 'skipped') t = 'not run'
+    else if (s.seconds !== null) {
+      t = `${s.timing === 'log' ? '~' : ''}${short(s.seconds)}`
+    } else t = s.state === 'done' ? 'passed' : ''
+    if (s.state === 'live') t = `${t ? `${t} ` : ''}rolling`
+    if (s.state === 'stopped') t = 'halted'
+    return el('li', { class: s.state, 'aria-current':
+      s.state === 'live' ? 'step' : null },
+      el('span', { class: 'n', text: two(i + 1) }),
+      el('span', { class: 'name', text: s.name }),
+      el('span', { class: 't', text: t }),
+      el('span', { class: 'who', text: ROLE[s.name] ?? '' }))
+  }))
+  const fromLog = v.stages.some((s) => s.timing === 'log')
+  ui.railNote.textContent = fromLog
+    ? '~ times come from the run log. Exact times replace them when the ' +
+      'trace is written.'
+    : v.status === 'done'
+      ? 'Times from traces.json. Struck stages did not run on this film.'
+      : ''
+}
+
+function tickClock() {
+  const v = state.view
+  if (!v) return
+  const live = v.status === 'running'
+  const elapsed = v.elapsedS + (live ? (Date.now() - state.fetchedAt) / 1000
+    : 0)
+  ui.clock.textContent = clock(elapsed)
+  const budget = v.budgetS
+  const over = budget !== null && elapsed > budget
+  ui.clock.classList.toggle('over', over)
+  if (budget === null) {
+    ui.clockSub.textContent = 'Elapsed. The budget for this film is not ' +
+      'on record.'
+  } else if (over) {
+    ui.clockSub.textContent = `${clock(elapsed - budget)} over the ` +
+      `${clock(budget)} budget`
+  } else {
+    ui.clockSub.textContent = `${clock(budget - elapsed)} left of ` +
+      `${clock(budget)}`
+  }
+}
+
+function renderLog(v) {
+  ui.logBlock.hidden = v.log.length === 0
+  ui.log.replaceChildren(...v.log.slice().reverse().map((e) =>
+    el('li', { class: e.stage === 'error' ? 'error' : null },
+      el('span', { class: 'tc', text: clock(e.t / 1000) }),
+      el('span', { text: e.message }))))
+}
+
+function render(v) {
+  state.view = v
+  state.fetchedAt = Date.now()
+  ui.intro.hidden = true
+  ui.record.hidden = false
+  ui.sched.hidden = false
+  ui.page.classList.remove('no-sched')
+  ui.page.classList.toggle('running', v.status === 'running')
+  ui.page.classList.toggle('done', v.status === 'done')
+  document.title = `${v.brand} · Film unit`
+  renderSlate(v)
+  renderScreen(v)
+  ui.filed.textContent = v.brief.trim() || 'The brief is not on record.'
+  renderCallSheet(v)
+  renderLedger(v)
+  renderReel(v)
+  renderRail(v)
+  renderLog(v)
+  ui.spend.textContent = money(v.spendUsd)
+  tickClock()
+}
+
+function stopPolling() {
+  clearTimeout(state.poll)
+  state.poll = null
+}
+
+async function poll(id) {
+  stopPolling()
+  let r = null
+  try {
+    r = await api(`/api/films/${encodeURIComponent(id)}`)
+  } catch {
+    r = null
+  }
+  if (id !== state.id) return
+  if (!r) {
+    wire('Reconnecting to the server. The record below is as last seen.')
+    state.poll = setTimeout(() => poll(id), RETRY_MS)
+    return
+  }
+  if (r.status === 404) {
+    wire('')
+    stopPolling()
+    if (!state.view) {
+      showIntro()
+      say(`No film called ${id} is on record.`, true)
+    } else {
+      wire('The server no longer holds this run. It may have restarted.')
+    }
+    return
+  }
+  if (!r.ok || !r.body) {
+    wire('The server answered with an error. Trying again.')
+    state.poll = setTimeout(() => poll(id), RETRY_MS)
+    return
+  }
+  wire('')
+  const was = state.view?.status
+  render(r.body)
+  if (r.body.status === 'running') {
+    state.poll = setTimeout(() => poll(id), POLL_MS)
+    return
+  }
+  if (was === 'running') {
+    say(r.body.status === 'done' ? 'Wrapped. The film is ready.'
+      : 'Production halted. The reason is on the record.',
+    r.body.status === 'error')
+    await loadFilms()
+  }
+}
+
+async function open(id) {
+  if (!id) {
+    showIntro()
+    return
+  }
+  if (id === state.id) return
+  state.id = id
+  state.view = null
+  resetRecord()
+  for (const a of ui.films.querySelectorAll('a')) {
+    if (a.getAttribute('href') === `#${id}`) a.setAttribute('aria-current',
+      'page')
+    else a.removeAttribute('aria-current')
+  }
+  await poll(id)
+  window.scrollTo({ top: 0 })
+}
+
+async function make() {
+  const brief = ui.brief.value
+  if (!brief.trim()) {
+    say('Paste a brief first, or pick a starter brief.', true)
+    ui.brief.focus()
+    return
+  }
+  if (brief.length > MAX_BRIEF) {
+    say('That brief is over 8,000 characters. Cut it down first.', true)
+    return
+  }
+  ui.make.disabled = true
+  say('Sending the brief to the production office.')
+  let r = null
+  try {
+    r = await api('/api/films', {
+      body: JSON.stringify({ brief }),
+      headers: { 'content-type': 'application/json' },
+      method: 'POST',
+    })
+  } catch {
+    r = null
+  }
+  if (!r) {
+    say('The server did not answer. Check it is running, then try again.',
+      true)
+    ui.make.disabled = false
+    return
+  }
+  if (r.status === 409 && r.body?.id) {
+    say('A film is already being made. One at a time; here it is.', true)
+    setBusy(r.body.id)
+    location.hash = r.body.id
+    return
+  }
+  if (!r.ok || !r.body?.id) {
+    say(r.body?.error ?? 'The server refused the brief.', true)
+    ui.make.disabled = false
+    return
+  }
+  say('In production. The schedule and ledger update as it goes.')
+  setBusy(r.body.id)
+  location.hash = r.body.id
+  await loadFilms()
+}
+
+function fromHash() {
+  return decodeURIComponent(location.hash.replace(/^#/, ''))
+}
+
+ui.brief.addEventListener('input', countChars)
+ui.starter.addEventListener('change', () => {
+  const b = state.briefs.find((x) => x.name === ui.starter.value)
+  if (b) ui.brief.value = b.text
+  countChars()
+})
+ui.make.addEventListener('click', () => {
+  make()
+})
+window.addEventListener('hashchange', () => {
+  open(fromHash())
+})
+setInterval(tickClock, 1000)
+
+ui.today.textContent = ukDate(new Date().toISOString())
+renderIntro()
+countChars()
+loadHealth()
+loadBriefs()
+loadFilms().then(() => open(fromHash()))
+</script>
+</body>
+</html>

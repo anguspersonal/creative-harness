@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 import { config } from './config.ts'
 import { callFal } from './fal.ts'
-import { LLM } from './models.ts'
+import { GATE_LLM, LLM } from './models.ts'
 import { mockLlm } from './mock.ts'
 import type { Run } from './trace.ts'
 import { extractJson } from './util/json.ts'
@@ -17,10 +17,26 @@ export type LlmCall = {
   imageUrls?: string[]
   temperature?: number
   maxTokens?: number
+  /** Labels the call in traces.json, e.g. the render id or match. */
+  ref?: string
+  /** Video URLs; routes the call to the video router. */
+  videoUrls?: string[]
+  /** Per-call OpenRouter model string, overriding the default. */
+  model?: string
+  timeoutMs?: number
+  /** Some router models (Gemini 3.8) refuse calls without reasoning. */
+  reasoning?: boolean
 }
 
 export async function complete(call: LlmCall, run?: Run): Promise<string> {
-  if (config.mock) return mockLlm(call)
+  const started = Date.now()
+  const record = (tool: string, model: string, output: string, ms: number, usd: number) =>
+    run?.recordCall({ task: call.task, ref: call.ref, tool, model, inputs: { system: call.system, image_urls: call.imageUrls }, prompt: call.prompt, output, ms, usd, at: started })
+  if (config.mock) {
+    const text = await mockLlm(call)
+    record('mock:llm', 'mock', text, Date.now() - started, 0)
+    return text
+  }
 
   const vision = (call.imageUrls?.length ?? 0) > 0
   const endpoint = vision ? LLM.visionEndpoint : LLM.textEndpoint
@@ -32,12 +48,29 @@ export async function complete(call: LlmCall, run?: Run): Promise<string> {
     max_tokens: call.maxTokens ?? 2000,
   }
   if (vision) input.image_urls = call.imageUrls
+  const video = (call.videoUrls?.length ?? 0) > 0
+  if (video) {
+    input.video_urls = call.videoUrls
+    input.model = GATE_LLM.videoModel
+  }
+  if (call.model) input.model = call.model
+  if (call.reasoning !== undefined) input.reasoning = call.reasoning
+  const route = video ? GATE_LLM.videoEndpoint : endpoint
+  const media = vision || video
+  const opts = { timeoutMs: call.timeoutMs || (media ? 120_000 : 90_000) }
 
-  const res = await callFal(endpoint, input)
+  let res: Awaited<ReturnType<typeof callFal>>
+  try {
+    res = await callFal(route, input, opts)
+  } catch (err) {
+    record(route, String(input.model), `ERROR: ${String(err).slice(0, 500)}`, Date.now() - started, 0)
+    throw err
+  }
   const usd = Number(res.data?.usage?.cost ?? 0)
   run?.addSpend(Number.isFinite(usd) ? usd : 0)
   const text = res.data?.output
   if (typeof text !== 'string') throw new Error(`${call.task}: LLM returned no text output (${JSON.stringify(res.data).slice(0, 300)})`)
+  record(route, String(input.model), text, res.ms, Number.isFinite(usd) ? usd : 0)
   return text
 }
 

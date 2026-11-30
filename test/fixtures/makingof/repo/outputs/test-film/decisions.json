@@ -1,0 +1,662 @@
+[
+  {
+    "at": "2026-11-28T12:21:00Z",
+    "stage": "brand",
+    "subject": "logo",
+    "decision": "FALLBACK",
+    "reasons": [
+      "No usable mark on the site or Commons, so the name is set in type"
+    ]
+  },
+  {
+    "at": "2026-11-28T12:21:00Z",
+    "stage": "brand",
+    "subject": "product",
+    "decision": "APPROVED",
+    "reasons": [
+      "Pack shot matches the real 1 litre carton"
+    ],
+    "image": "brand/product.jpg"
+  },
+  {
+    "at": "2026-11-28T12:22:00Z",
+    "stage": "treatment",
+    "subject": "c1/s1",
+    "decision": "APPROVED",
+    "reasons": [
+      "Opens on the product in use"
+    ],
+    "detail": {
+      "round": 1,
+      "ticket": {
+        "shotId": "s1",
+        "decision": "APPROVED",
+        "job": "Show the carton doing its job",
+        "because": [
+          "It is the only shot where the milk is poured",
+          "It sets the morning"
+        ],
+        "realLife": "Yes: people pour oat milk into tea every morning",
+        "ifCut": "We never see the product used",
+        "mustShow": [
+          "carton with the real label",
+          "milk pouring into the mug",
+          "a human hand on the carton"
+        ]
+      }
+    }
+  },
+  {
+    "at": "2026-11-28T12:22:00Z",
+    "stage": "treatment",
+    "subject": "c1/s2",
+    "decision": "CUT",
+    "reasons": [
+      "A pigeon on a cafe table adds nothing the sip does not"
+    ],
+    "detail": {
+      "round": 1,
+      "ticket": {
+        "shotId": "s2",
+        "decision": "CUT",
+        "job": "Comic beat at a pavement cafe",
+        "because": [
+          "Breaks up the kitchen scenes",
+          "Adds London"
+        ],
+        "realLife": "Rarely: pigeons do not inspect cartons",
+        "ifCut": "Nothing the film needs",
+        "mustShow": []
+      }
+    }
+  },
+  {
+    "at": "2026-11-28T12:22:00Z",
+    "stage": "treatment",
+    "subject": "c1/s3",
+    "decision": "REWRITE",
+    "reasons": [
+      "Made the sip the reason for the shot"
+    ],
+    "detail": {
+      "round": 1,
+      "ticket": {
+        "shotId": "s3",
+        "decision": "REWRITE",
+        "job": "The first sip",
+        "because": [
+          "Pays off the pour",
+          "Shows the taste lands"
+        ],
+        "realLife": "Yes: the first sip of the day",
+        "ifCut": "The payoff of the pour",
+        "mustShow": [
+          "her face as she drinks",
+          "carton in frame"
+        ],
+        "note": "Was a second pour; now the sip"
+      }
+    }
+  },
+  {
+    "at": "2026-11-28T12:22:00Z",
+    "stage": "treatment",
+    "subject": "c1/s4",
+    "decision": "APPROVED",
+    "reasons": [
+      "Closes on the city at dusk"
+    ],
+    "detail": {
+      "round": 1,
+      "ticket": {
+        "shotId": "s4",
+        "decision": "APPROVED",
+        "job": "Close on the day ending",
+        "because": [
+          "Carries the end line",
+          "Places the brand in London"
+        ],
+        "realLife": "Yes: a break on a rooftop",
+        "ifCut": "The film has no ending",
+        "mustShow": [
+          "carton on the wall",
+          "the London skyline"
+        ]
+      }
+    }
+  },
+  {
+    "at": "2026-11-28T12:22:00Z",
+    "stage": "treatment",
+    "subject": "c1",
+    "decision": "SIGN-OFF",
+    "reasons": [
+      "Three shots, each with a job"
+    ]
+  },
+  {
+    "at": "2026-11-28T12:23:00Z",
+    "stage": "script",
+    "subject": "c1/voice/L1",
+    "decision": "KEEP",
+    "reasons": [
+      "Names the moment"
+    ],
+    "detail": {
+      "advice": false,
+      "round": 1,
+      "ticket": {
+        "ref": "L1",
+        "text": "First cup is for waking up.",
+        "decision": "KEEP",
+        "adds": "Names the moment",
+        "reasons": [
+          "Short and true"
+        ],
+        "kind": "voice"
+      }
+    }
+  },
+  {
+    "at": "2026-11-28T12:23:00Z",
+    "stage": "script",
+    "subject": "c1/voice/L2",
+    "decision": "CUT",
+    "reasons": [
+      "Repeats what the pour already shows"
+    ],
+    "detail": {
+      "advice": false,
+      "round": 1,
+      "ticket": {
+        "ref": "L2",
+        "text": "Smooth, creamy and made from oats.",
+        "decision": "CUT",
+        "adds": "Nothing the picture does not show",
+        "reasons": [
+          "Repeats what the pour already shows",
+          "Reads as a claim, not a line"
+        ],
+        "kind": "voice"
+      }
+    }
+  },
+  {
+    "at": "2026-11-28T12:23:00Z",
+    "stage": "script",
+    "subject": "c1/voice/L3",
+    "decision": "REWRITE",
+    "reasons": [
+      "Shortened to land on the cut"
+    ],
+    "detail": {
+      "advice": false,
+      "round": 1,
+      "ticket": {
+        "ref": "L3",
+        "text": "Second cup is for you.",
+        "decision": "REWRITE",
+        "adds": "The turn of the film",
+        "reasons": [
+          "Shortened to land on the cut"
+        ],
+        "kind": "voice",
+        "note": "Was: The second cup, well, that one is all yours."
+      }
+    }
+  },
+  {
+    "at": "2026-11-28T12:23:00Z",
+    "stage": "script",
+    "subject": "c1/super/super",
+    "decision": "SKIPPED",
+    "reasons": [
+      "No on-screen super needed"
+    ],
+    "detail": {
+      "advice": false,
+      "round": 1,
+      "ticket": {
+        "ref": "super",
+        "text": "",
+        "decision": "CUT",
+        "adds": "",
+        "reasons": [
+          "The voice carries it"
+        ],
+        "kind": "super"
+      }
+    }
+  },
+  {
+    "at": "2026-11-28T12:24:00Z",
+    "stage": "storyboard",
+    "subject": "s1",
+    "decision": "REJECTED",
+    "reasons": [
+      "Left hand has six fingers"
+    ],
+    "detail": {
+      "verdict": "REJECTED",
+      "impression": "",
+      "defects": [
+        {
+          "n": 1,
+          "kind": "anatomy",
+          "where": "left hand on the carton",
+          "what": "The left hand has six fingers",
+          "why": "A client sees it at once",
+          "fix": "reroll"
+        }
+      ],
+      "advisories": [],
+      "textSeen": [],
+      "delivered": [],
+      "keepClear": [],
+      "frameSize": {
+        "width": 360,
+        "height": 640
+      },
+      "model": "vision",
+      "ms": 9000,
+      "box": {
+        "x": 188,
+        "y": 276,
+        "w": 56,
+        "h": 96
+      }
+    },
+    "image": "rejects/s1-1.jpg",
+    "replacedBy": "frames/s1.jpg"
+  },
+  {
+    "at": "2026-11-28T12:24:00Z",
+    "stage": "storyboard",
+    "subject": "s3",
+    "decision": "REFUSED",
+    "reasons": [
+      "Carton label is not the real pack"
+    ],
+    "detail": {
+      "verdict": "REJECTED",
+      "impression": "",
+      "defects": [
+        {
+          "n": 1,
+          "kind": "product",
+          "where": "carton front",
+          "what": "The carton label is not the real pack",
+          "why": "The brand would never sign it off",
+          "fix": "restage"
+        }
+      ],
+      "advisories": [],
+      "textSeen": [],
+      "delivered": [],
+      "keepClear": [],
+      "frameSize": {
+        "width": 480,
+        "height": 853
+      },
+      "model": "vision",
+      "ms": 9000,
+      "boxes": [
+        {
+          "x": 228,
+          "y": 238,
+          "w": 110,
+          "h": 62
+        }
+      ]
+    },
+    "image": "rejects/s3-1.jpg",
+    "replacedBy": "frames/s3.jpg"
+  },
+  {
+    "at": "2026-11-28T12:24:00Z",
+    "stage": "storyboard",
+    "subject": "s2",
+    "decision": "REROLL",
+    "reasons": [
+      "A pigeon does not stand on a cafe table to read a carton"
+    ],
+    "detail": {
+      "verdict": "REJECTED",
+      "impression": "",
+      "defects": [
+        {
+          "n": 1,
+          "kind": "plausibility",
+          "where": "table top",
+          "what": "A pigeon is posed reading the carton",
+          "why": "It would not happen in real life",
+          "fix": "cut"
+        }
+      ],
+      "advisories": [],
+      "textSeen": [],
+      "delivered": [],
+      "keepClear": [],
+      "frameSize": {
+        "height": 1920,
+        "width": 1080
+      },
+      "model": "vision",
+      "ms": 9000
+    },
+    "image": "rejects/s2-1.jpg"
+  },
+  {
+    "at": "2026-11-28T12:25:00Z",
+    "stage": "storyboard",
+    "subject": "s1",
+    "decision": "SIGN-OFF",
+    "reasons": [
+      "Hands and label pass"
+    ],
+    "detail": {
+      "verdict": "SIGN-OFF",
+      "impression": "",
+      "defects": [],
+      "advisories": [],
+      "textSeen": [],
+      "delivered": [
+        {
+          "item": "carton with the real label",
+          "seen": true,
+          "where": "centre"
+        },
+        {
+          "item": "milk pouring into the mug",
+          "seen": true,
+          "where": "lower left"
+        },
+        {
+          "item": "a human hand on the carton",
+          "seen": true,
+          "where": "centre"
+        }
+      ],
+      "keepClear": [],
+      "frameSize": {
+        "height": 1920,
+        "width": 1080
+      },
+      "model": "vision",
+      "ms": 9000
+    },
+    "image": "frames/s1.jpg"
+  },
+  {
+    "at": "2026-11-28T12:25:00Z",
+    "stage": "storyboard",
+    "subject": "s3",
+    "decision": "SIGN-OFF",
+    "reasons": [
+      "Face and carton read"
+    ],
+    "detail": {
+      "verdict": "SIGN-OFF",
+      "impression": "",
+      "defects": [],
+      "advisories": [],
+      "textSeen": [],
+      "delivered": [
+        {
+          "item": "her face as she drinks",
+          "seen": true,
+          "where": "upper centre"
+        },
+        {
+          "item": "carton in frame",
+          "seen": true,
+          "where": "right"
+        }
+      ],
+      "keepClear": [],
+      "frameSize": {
+        "height": 1920,
+        "width": 1080
+      },
+      "model": "vision",
+      "ms": 9000
+    },
+    "image": "frames/s3.jpg"
+  },
+  {
+    "at": "2026-11-28T12:25:00Z",
+    "stage": "storyboard",
+    "subject": "s4",
+    "decision": "SIGN-OFF",
+    "reasons": [
+      "Skyline present; carton small but real"
+    ],
+    "detail": {
+      "verdict": "SIGN-OFF",
+      "impression": "",
+      "defects": [],
+      "advisories": [],
+      "textSeen": [],
+      "delivered": [
+        {
+          "item": "carton on the wall",
+          "seen": true,
+          "where": "centre"
+        },
+        {
+          "item": "the London skyline",
+          "seen": false,
+          "where": ""
+        }
+      ],
+      "keepClear": [],
+      "frameSize": {
+        "height": 1920,
+        "width": 1080
+      },
+      "model": "vision",
+      "ms": 9000
+    },
+    "image": "frames/s4.jpg"
+  },
+  {
+    "at": "2026-11-28T12:26:00Z",
+    "stage": "shoot",
+    "subject": "s4",
+    "decision": "RESHOOT",
+    "reasons": [
+      "The carton melts into the wall as the camera moves"
+    ],
+    "detail": {
+      "verdict": "REJECTED",
+      "impression": "",
+      "defects": [
+        {
+          "n": 1,
+          "kind": "motion",
+          "where": "carton on the wall",
+          "what": "The carton melts into the wall mid-move",
+          "why": "The product cannot change shape",
+          "fix": "reshoot"
+        }
+      ],
+      "advisories": [],
+      "textSeen": [],
+      "delivered": [],
+      "keepClear": [],
+      "frameSize": {
+        "height": 1920,
+        "width": 1080
+      },
+      "model": "vision",
+      "ms": 9000
+    },
+    "image": "clips/s4-1.mp4",
+    "replacedBy": "clips/s4.mp4"
+  },
+  {
+    "at": "2026-11-28T12:26:00Z",
+    "stage": "shoot",
+    "subject": "s3",
+    "decision": "RESTAGE",
+    "reasons": [
+      "Mug passes through her hand"
+    ],
+    "detail": {
+      "verdict": "REJECTED",
+      "impression": "",
+      "defects": [
+        {
+          "n": 1,
+          "kind": "continuity",
+          "where": "mug handle",
+          "what": "The mug passes through her fingers",
+          "why": "Physics breaks on screen",
+          "fix": "restage"
+        }
+      ],
+      "advisories": [],
+      "textSeen": [],
+      "delivered": [],
+      "keepClear": [],
+      "frameSize": {
+        "height": 1920,
+        "width": 1080
+      },
+      "model": "vision",
+      "ms": 9000
+    },
+    "image": "clips/s3-1.mp4"
+  },
+  {
+    "at": "2026-11-28T12:27:00Z",
+    "stage": "sound",
+    "subject": "music",
+    "decision": "APPROVED",
+    "reasons": [
+      "Tempo sets the cut at 4 seconds a shot"
+    ]
+  },
+  {
+    "at": "2026-11-28T12:27:00Z",
+    "stage": "titles",
+    "subject": "endcard",
+    "decision": "APPROVED",
+    "reasons": [
+      "End line set in type, measured legible"
+    ]
+  },
+  {
+    "at": "2026-11-28T12:28:00Z",
+    "stage": "final",
+    "subject": "film",
+    "decision": "SIGN-OFF",
+    "reasons": [
+      "Every shot signed off, 12 seconds"
+    ]
+  },
+  {
+    "at": "2026-11-28T12:22:30Z",
+    "stage": "treatment",
+    "subject": "c1",
+    "decision": "SKIPPED",
+    "reasons": [
+      "treatment check: over 7059 ms: no answer after 7059 ms",
+      "went ahead unsigned"
+    ]
+  },
+  {
+    "at": "2026-11-28T12:22:30Z",
+    "stage": "treatment",
+    "subject": "c2/s1",
+    "decision": "APPROVED",
+    "reasons": [
+      "A commuter steadies the carton on a packed bus"
+    ],
+    "detail": {
+      "round": 1,
+      "ticket": {
+        "shotId": "s1",
+        "decision": "APPROVED",
+        "job": "open",
+        "because": [
+          "A commuter steadies the carton on a bus"
+        ],
+        "realLife": "Buses lurch at every stop",
+        "ifCut": "No opening",
+        "mustShow": [
+          "carton in hand"
+        ],
+        "note": ""
+      }
+    }
+  },
+  {
+    "at": "2026-11-28T12:22:30Z",
+    "stage": "script",
+    "subject": "c2/end/end",
+    "decision": "KEEP",
+    "reasons": [],
+    "detail": {
+      "advice": false,
+      "round": 1,
+      "ticket": {
+        "adds": "a joke",
+        "decision": "KEEP",
+        "kind": "end",
+        "reasons": [],
+        "ref": "end",
+        "text": "Hold on to it."
+      }
+    }
+  },
+  {
+    "at": "2026-11-28T12:22:30Z",
+    "stage": "titles",
+    "subject": "supers",
+    "decision": "SKIPPED supers",
+    "reasons": [
+      "-78s left, share is 20s"
+    ]
+  },
+  {
+    "at": "2026-11-28T12:22:40Z",
+    "stage": "treatment",
+    "subject": "c1/story",
+    "decision": "REWRITE",
+    "reasons": [
+      "A viewer cannot tell what she wanted before the pour.",
+      "Nothing changes between the pour and the sip."
+    ],
+    "detail": {
+      "at": "treatment",
+      "read": {
+        "brand": "Minor Figures oat milk",
+        "cause": "",
+        "change": "",
+        "confusions": [
+          "why she is on a roof at the end"
+        ],
+        "retell": "A woman in overalls pours milk into a mug, drinks it, then stands on a roof at sunrise.",
+        "want": "",
+        "who": "a woman in overalls"
+      },
+      "score": {
+        "brand": "seen",
+        "payoff": "seen",
+        "turn": "missing",
+        "want": "missing",
+        "who": "seen"
+      },
+      "spine": {
+        "brandRole": "the last of the oat milk",
+        "logline": "A mechanic on a night shift wants one good cup of tea, and the last of the oat milk makes it.",
+        "obstacle": "the carton is nearly empty",
+        "payoff": "the cup is good",
+        "turn": "the last pour is enough",
+        "want": "one good cup of tea",
+        "who": "a mechanic on a night shift"
+      }
+    }
+  }
+]

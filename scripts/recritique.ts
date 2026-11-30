@@ -31,10 +31,10 @@ for (const id of args) {
   const s = JSON.parse(readFileSync(`${config.runsDir}/${id}.json`, 'utf8')) as RunState
   const concepts = Object.fromEntries(s.concepts.map((c) => [c.id, c]))
   const renders = s.renders.filter((r) => r.kind === 'image' && r.critique)
-  const stageOf = (rid: string): CritiqueStage => (rid.endsWith('-final') ? 'final' : 'draft')
+  const stageOf = (rid: string): CritiqueStage => (/-final(-t\d+)?$/.test(rid) ? 'final' : 'draft')
   const picked = renders.filter((r) => !only || stageOf(r.id) === only)
   console.log(`\n${id}: ${picked.length} renders`)
-  const results = await Promise.all(picked.map(async (r) => ({ r, now: await critique(s.brief, concepts[r.conceptId]!, r, stageOf(r.id)) })))
+  const results = await Promise.all(picked.map(async (r) => ({ r, now: await critique(s.brief, concepts[r.conceptId]!, r, stageOf(r.id), undefined, s.brand) })))
   for (const { r, now } of results) {
     before += effectiveScore(r.critique!)
     after += effectiveScore(now)

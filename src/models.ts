@@ -8,8 +8,17 @@ export type MediaParams = {
   prompt: string
   /** Start frame for image-to-video. */
   imageUrl?: string
+  /** Reference images for multi-image edit models. */
+  imageUrls?: string[]
+  /** e.g. '9:16' or '16:9', for models that take an aspect ratio. */
+  aspectRatio?: string
   /** Seconds, for video. */
   seconds?: number
+  /** Multi-shot video: each shot's prompt and length. Sent instead of prompt when present. */
+  shots?: { prompt: string; seconds: number }[]
+  /** Source video, for frame extraction. */
+  videoUrl?: string
+  frame?: 'first' | 'middle' | 'last'
 }
 
 export type MediaSpec = {
@@ -63,6 +72,17 @@ export const SPECS = {
     pick: (d) => d?.images?.[0]?.url,
     estUsd: () => 0.0398,
   },
+  /**
+   * Nano Banana 2.1 edit: composes a new image from reference photos plus a prompt. $0.044/image.
+   * The hero render uses it to copy the real product from the brand kit's photos (imageUrls).
+   */
+  nanoBanana21Edit: {
+    endpoint: 'google/nano-banana-2.1/edit',
+    kind: 'image',
+    build: (p) => ({ prompt: p.prompt, image_urls: p.imageUrls ?? [], aspect_ratio: p.aspectRatio ?? '9:16', num_images: 1, resolution: '1K', thinking_level: 'medium' }),
+    pick: (d) => d?.images?.[0]?.url,
+    estUsd: () => 0.044,
+  },
   /** MiniMax H3 Max Turbo i2v: vendor says ~2s for 5s. $0.04/s at 768P. Cheapest motion. */
   h3TurboI2V: {
     endpoint: 'minimax/h3-max-turbo/image-to-video',
@@ -76,20 +96,6 @@ export const SPECS = {
     }),
     pick: (d) => d?.video?.url,
     estUsd: (p) => 0.04 * (p.seconds ?? 5),
-  },
-  /** Same model at 480P and 3s, for cheap motion tests of finalists before the final choice. $0.025/s at 480P (standard rate from 16 Nov 2026). */
-  h3TurboI2VDraft: {
-    endpoint: 'minimax/h3-max-turbo/image-to-video',
-    kind: 'video',
-    build: (p) => ({
-      prompt: p.prompt,
-      image_url: p.imageUrl,
-      duration: p.seconds ?? 3,
-      resolution: '480P', // uppercase P is required
-      prompt_expansion_mode: 'balanced',
-    }),
-    pick: (d) => d?.video?.url,
-    estUsd: (p) => 0.025 * (p.seconds ?? 3),
   },
   /** Kling v4 i2v: high quality, $0.157/s at 720p. Note: no fal-ai/ prefix, field is start_image_url. */
   klingV4I2V: {
@@ -106,6 +112,34 @@ export const SPECS = {
     build: (p) => ({ prompt: p.prompt, duration: p.seconds ?? 5, aspect_ratio: '9:16', resolution: '720p', generate_audio: true }),
     pick: (d) => d?.video?.url,
     estUsd: (p) => 0.1105 * (p.seconds ?? 5),
+  },
+  /**
+   * Kling 3 Pro image-to-video with native audio: $0.168/s with audio on.
+   * Multi-shot in one call: multi_prompt shots (1-15s each, as strings) summing to duration (3-15s, string).
+   * Either prompt or multi_prompt, never both.
+   */
+  klingV3ProI2V: {
+    // Kling rejects (422) any multi_prompt shot over 512 characters; found in a live run. Trim, don't fail.
+    endpoint: 'fal-ai/kling-video/v3/pro/image-to-video',
+    kind: 'video',
+    build: (p) => {
+      const base = { start_image_url: p.imageUrl, generate_audio: true, negative_prompt: 'blur, distort, low quality, text, subtitles, watermark, morphing' }
+      if (p.shots?.length) {
+        const total = p.shots.reduce((a, s) => a + s.seconds, 0)
+        return { ...base, multi_prompt: p.shots.map((s) => ({ prompt: clip(s.prompt, 512), duration: String(s.seconds) })), duration: String(total), shot_type: 'customize' }
+      }
+      return { ...base, prompt: clip(p.prompt, 2500), duration: String(p.seconds ?? 5) }
+    },
+    pick: (d) => d?.video?.url,
+    estUsd: (p) => 0.168 * (p.shots?.reduce((a, s) => a + s.seconds, 0) ?? p.seconds ?? 5),
+  },
+  /** One frame from a video (first, middle or last): $0.0002/s. Lets the image critic review a video. */
+  extractFrame: {
+    endpoint: 'fal-ai/ffmpeg-api/extract-frame',
+    kind: 'image',
+    build: (p) => ({ video_url: p.videoUrl, frame_type: p.frame ?? 'middle' }),
+    pick: (d) => d?.images?.[0]?.url,
+    estUsd: () => 0.002,
   },
   /** Kokoro TTS: $0.02 per 1k chars. */
   kokoro: {
@@ -125,11 +159,170 @@ export const SPECS = {
   },
 } satisfies Record<string, MediaSpec>
 
+/** Trim to at most `max` characters, at a word boundary where possible. */
+export function clip(text: string, max: number): string {
+  if (text.length <= max) return text
+  const cut = text.slice(0, max)
+  const space = cut.lastIndexOf(' ')
+  return (space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:]+$/, '')
+}
+
 /** Which model does which job. Change these lines to change the pipeline. */
-export const ROLES: { draft: MediaSpec; final: MediaSpec; edit: MediaSpec; video: MediaSpec; motionTest: MediaSpec } = {
+export const ROLES: { draft: MediaSpec; final: MediaSpec; finalFromRefs: MediaSpec; edit: MediaSpec; video: MediaSpec; frame: MediaSpec } = {
   draft: SPECS.fluxSchnell,
   final: SPECS.nanoBanana,
+  // The hero render when the brand kit found real product photos: the product is copied, not invented.
+  finalFromRefs: SPECS.nanoBanana21Edit,
   edit: SPECS.nanoBananaEdit,
-  video: SPECS.h3TurboI2V,
-  motionTest: SPECS.h3TurboI2VDraft,
+  // Kling 3 Pro: multi-shot and native sound in one call. SPECS.h3TurboI2V is the cheap silent alternative.
+  video: SPECS.klingV3ProI2V,
+  frame: SPECS.extractFrame,
 }
+
+// Audio endpoints for src/film/sound.ts. Schemas checked against each model's
+// llms.txt on 2026-11-28.
+export const AUDIO = {
+  /** ElevenLabs music v2.5: $0.60 per output minute, rounded up. */
+  music: { endpoint: 'elevenlabs/music/v2.5', usdPerMinute: 0.6 },
+  /** Mirelo SFX 2.0 video-to-audio: $0.010 per second to 13/12/2026. */
+  sfx: {
+    endpoint: 'mirelo-ai/sfx2.0/video-to-audio',
+    usdPerSecond: 0.01,
+  },
+  /** ElevenLabs Scribe v2: $0.008 per minute of input. */
+  stt: {
+    endpoint: 'fal-ai/elevenlabs/speech-to-text/scribe-v2',
+    usdPerMinute: 0.008,
+  },
+  /** ElevenLabs Eleven v4 TTS: $0.08 per 1000 characters. */
+  tts: { endpoint: 'elevenlabs/tts/eleven-v4', usdPer1kChars: 0.08 },
+} as const
+
+// Film pipeline specs (src/film/). Schemas checked against each model's
+// llms.txt on 2026-11-28.
+export const FILM_SPECS = {
+  /** Nano Banana at 16:9: the cast sheet that carries identity. */
+  castSheet: {
+    endpoint: 'fal-ai/nano-banana',
+    kind: 'image',
+    build: (p) => ({
+      aspect_ratio: p.aspectRatio ?? '16:9',
+      num_images: 1,
+      prompt: p.prompt,
+    }),
+    pick: (d) => d?.images?.[0]?.url,
+    estUsd: () => 0.0398,
+  },
+  /** Nano Banana 2.1 edit: composes a shot from cast sheet + product. */
+  composeFrame: {
+    endpoint: 'google/nano-banana-2.1/edit',
+    kind: 'image',
+    build: (p) => ({
+      aspect_ratio: p.aspectRatio ?? '9:16',
+      image_urls: p.imageUrls ?? [],
+      num_images: 1,
+      prompt: p.prompt,
+      resolution: '1K',
+      thinking_level: 'medium',
+    }),
+    pick: (d) => d?.images?.[0]?.url,
+    estUsd: () => 0.044,
+  },
+  /** Nano Banana 2.1 text-to-image: shots with no reference image. */
+  textFrame: {
+    endpoint: 'google/nano-banana-2.1',
+    kind: 'image',
+    build: (p) => ({
+      aspect_ratio: p.aspectRatio ?? '9:16',
+      num_images: 1,
+      prompt: p.prompt,
+      resolution: '1K',
+      thinking_level: 'medium',
+    }),
+    pick: (d) => d?.images?.[0]?.url,
+    estUsd: () => 0.044,
+  },
+} satisfies Record<string, MediaSpec>
+
+export const FILM_ROLES: {
+  cast: MediaSpec
+  frame: MediaSpec
+  motion: MediaSpec
+  textFrame: MediaSpec
+} = {
+  cast: FILM_SPECS.castSheet,
+  frame: FILM_SPECS.composeFrame,
+  textFrame: FILM_SPECS.textFrame,
+  motion: SPECS.h3TurboI2V,
+}
+
+// Film quality gate (src/film/gate.ts). The video router schema was checked
+// against https://fal.ai/models/openrouter/router/video/llms.txt on 2026-11-28.
+export const GATE_LLM = {
+  frameModel: env.GATE_MODEL ?? 'anthropic/claude-sonnet-5',
+  // Treatments are written by Claude, so a different family signs them off.
+  textModel: env.GATE_TEXT_MODEL ?? 'google/gemini-3.8-flash',
+  videoEndpoint: 'openrouter/router/video',
+  videoModel: env.GATE_VIDEO_MODEL ?? 'google/gemini-3.8-flash',
+}
+
+// Brand kit web search (src/brand/search.ts). Checked on 2026-11-28 against
+// https://fal.ai/models/openrouter/router/llms.txt: `enable_web_search`
+// gives any model OpenRouter's search tool; perplexity/sonar searches natively.
+export const BRAND_LLM = {
+  searchFallbackModel: LLM.textModel,
+  searchModel: env.BRAND_SEARCH_MODEL ?? 'perplexity/sonar',
+}
+
+// Brand kit design rung (src/brand/design.ts). Schemas checked against each
+// model's llms.txt on 2026-11-28.
+export const BRAND_SPECS = {
+  /** Nano Banana: a product reference sheet from words alone. */
+  designSheet: {
+    endpoint: 'fal-ai/nano-banana',
+    kind: 'image',
+    build: (p) => ({
+      aspect_ratio: p.aspectRatio ?? '16:9',
+      num_images: 1,
+      prompt: p.prompt,
+    }),
+    pick: (d) => d?.images?.[0]?.url,
+    estUsd: () => 0.0398,
+  },
+  /** Nano Banana 2.1 edit: a new model in the family of real photos. */
+  designSheetFromRefs: {
+    endpoint: 'google/nano-banana-2.1/edit',
+    kind: 'image',
+    build: (p) => ({
+      aspect_ratio: p.aspectRatio ?? '16:9',
+      image_urls: p.imageUrls ?? [],
+      num_images: 1,
+      prompt: p.prompt,
+      resolution: '1K',
+      thinking_level: 'medium',
+    }),
+    pick: (d) => d?.images?.[0]?.url,
+    estUsd: () => 0.044,
+  },
+} satisfies Record<string, MediaSpec>
+
+// Demo baseline (scripts/baseline.ts): the same family as FILM_ROLES.motion,
+// text to video. Schema checked against
+// https://fal.ai/models/minimax/h3-max-turbo/text-to-video/llms.txt
+// on 2026-11-28. Duration allows 0.92 to 15 s; the baseline asks for 10.
+export const BASELINE_SPECS = {
+  /** MiniMax H3 Max Turbo t2v: $0.04/s at 768P. One prompt, one clip. */
+  textToVideo: {
+    endpoint: 'minimax/h3-max-turbo/text-to-video',
+    kind: 'video',
+    build: (p) => ({
+      aspect_ratio: '9:16',
+      duration: p.seconds ?? 10,
+      prompt: p.prompt,
+      prompt_expansion_mode: 'balanced',
+      resolution: '768P',
+    }),
+    pick: (d) => d?.video?.url,
+    estUsd: (p) => 0.04 * (p.seconds ?? 10),
+  },
+} satisfies Record<string, MediaSpec>

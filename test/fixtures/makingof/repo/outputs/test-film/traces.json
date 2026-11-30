@@ -1,0 +1,309 @@
+{
+  "brief": "briefs/test-film.md",
+  "output_video": "outputs/test-film/final.mp4",
+  "started_at": "2026-11-28T12:21:34Z",
+  "finished_at": "2026-11-28T12:29:11Z",
+  "steps": [
+    {
+      "duration_ms": 42695,
+      "id": "step-1",
+      "inputs": {
+        "brief": "# Minor Figures\n\nURL: https://minorfigures.com\n\nAn East London coffee and plant-based drinks company best known for barista oat milk, canned nitro cold brew and chai concentrate, sold across specialty cafes and supermarkets.\n"
+      },
+      "model": null,
+      "name": "brand-kit",
+      "outputs": {
+        "kit": {
+          "name": "Minor Figures",
+          "description": "An East London coffee and plant-based drinks company best known for barista oat milk, canned nitro cold brew and chai concentrate, sold across specialty cafes and supermarkets.",
+          "productDescription": "Minor Figures sells oat milk and plant-based drinks in tall rectangular 1-litre cardboard Tetra Pak-style cartons with a white plastic screw cap. Each carton is a flat colour (white, tan/beige, green, or lilac) printed with the bold black/dark sans-serif wordmark 'MINOR FIGURES' with the product name beneath it (e.g. 'BARISTA OAT', 'BARISTA OAT (ORGANIC)', 'BARISTA OAT (REGENERATIVE)', 'BARISTA CHAI CONCENTRATE'). Each pack features a line-drawn illustrated character in a matching ink colour: a duck-bodied figure with human head, sunglasses and long hair holding a small espresso cup (used on the oat milk variants), a punk-haired version of the same duck character on the green regenerative oat pack, and a human figure on roller skates with flowing hair on the chai concentrate pack. Pack volume '1 Litre' and other small print (organic, servings, gluten free, partnership details) appear near the bottom front.",
+          "isPhysical": true,
+          "productRefs": [
+            "brand/product.jpg"
+          ],
+          "lifestyleRefs": [],
+          "palette": [
+            "#FFFFFF",
+            "#D7CBB5",
+            "#6FBF3C",
+            "#C7B6E8",
+            "#1B1B1B",
+            "#E8432A"
+          ],
+          "tone": "Playful, witty, irreverent East London coffee-culture branding with a minimal, illustrative edge",
+          "mustNotInvent": [
+            "Exact wordmark text 'MINOR FIGURES' in bold condensed sans-serif",
+            "Tall rectangular 1-litre Tetra Pak carton shape with white screw cap",
+            "Line-drawn duck-bodied barista character with sunglasses and long hair holding an espresso cup",
+            "Punk-mohawk variant of the duck character on the regenerative oat pack",
+            "Roller-skating human figure illustration on the chai concentrate pack",
+            "Flat solid pack colours: white for standard Barista Oat, tan/beige for Organic, green for Regenerative, lilac for Chai Concentrate",
+            "Product name text beneath the wordmark (e.g. BARISTA OAT, BARISTA CHAI CONCENTRATE)",
+            "Small print details like '1 Litre', 'Organic', 'Gluten free', 'In partnership with Wildfarmed'"
+          ],
+          "notes": [],
+          "url": "https://minorfigures.com/",
+          "logoRef": "https://v3b.fal.media/files/b/0ab44722/vEJURYvvm9QLy6s-s2n-J_1795868500739.jpeg",
+          "logo": {
+            "source": "typeset",
+            "mono": true
+          },
+          "productSource": "search",
+          "sources": [
+            {
+              "url": "https://minorfigures.com",
+              "rung": "site",
+              "why": "palette and wordmark read from the home page"
+            },
+            {
+              "url": "https://commons.wikimedia.org/wiki/File:Oat_carton.jpg",
+              "rung": "commons",
+              "why": "no clean pack shot on the site"
+            }
+          ]
+        }
+      },
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 40574,
+      "id": "step-2",
+      "inputs": {},
+      "model": "anthropic/claude-sonnet-5",
+      "name": "concepts",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 83844,
+      "id": "step-3",
+      "inputs": {},
+      "model": "anthropic/claude-sonnet-5",
+      "name": "select",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 25188,
+      "id": "step-4",
+      "inputs": {},
+      "model": "anthropic/claude-sonnet-5",
+      "name": "treatment:c6",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 34365,
+      "id": "step-5",
+      "inputs": {},
+      "model": "anthropic/claude-sonnet-5",
+      "name": "treatment:c5",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 25147,
+      "id": "step-6",
+      "inputs": {},
+      "model": "fal-ai/nano-banana",
+      "name": "cast:c6",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 46483,
+      "id": "step-7",
+      "inputs": {},
+      "model": "google/nano-banana-2.1",
+      "name": "frame:c5:s1",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 52213,
+      "id": "step-8",
+      "inputs": {},
+      "model": "google/nano-banana-2.1/edit",
+      "name": "frame:c5:s2",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 62986,
+      "id": "step-9",
+      "inputs": {},
+      "model": "google/nano-banana-2.1",
+      "name": "frame:c5:s3",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 66733,
+      "id": "step-10",
+      "inputs": {},
+      "model": "google/nano-banana-2.1/edit",
+      "name": "frame:c5:s4",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 65520,
+      "id": "step-11",
+      "inputs": {},
+      "model": "google/nano-banana-2.1/edit",
+      "name": "frame:c6:s1",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 79456,
+      "id": "step-12",
+      "inputs": {},
+      "model": "google/nano-banana-2.1/edit",
+      "name": "frame:c6:s2",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 103119,
+      "id": "step-13",
+      "inputs": {},
+      "model": "google/nano-banana-2.1/edit",
+      "name": "frame:c6:s3",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 122544,
+      "id": "step-14",
+      "inputs": {},
+      "model": "google/nano-banana-2.1/edit",
+      "name": "frame:c6:s4",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 112863,
+      "id": "step-15",
+      "inputs": {},
+      "model": "anthropic/claude-sonnet-5",
+      "name": "showdown",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    },
+    {
+      "duration_ms": 3515,
+      "id": "step-16",
+      "inputs": {},
+      "model": null,
+      "name": "assemble",
+      "outputs": {},
+      "prompt": null,
+      "tool_calls": []
+    }
+  ],
+  "film": {
+    "fromStills": false,
+    "plannedS": 12,
+    "shotCap": 4,
+    "shots": [
+      {
+        "id": "s1",
+        "startS": 0,
+        "durationS": 4
+      },
+      {
+        "id": "s3",
+        "startS": 4,
+        "durationS": 4
+      },
+      {
+        "id": "s4",
+        "startS": 8,
+        "durationS": 4
+      }
+    ]
+  },
+  "run_id": "1221-ou48",
+  "spend_usd": 0.64,
+  "stage_seconds": {
+    "brand-kit": 42.7,
+    "concepts": 40.6,
+    "select": 83.8,
+    "storyboard": 172.9,
+    "showdown": 112.9,
+    "shoot": 1,
+    "assemble": 3.5
+  },
+  "treatment": {
+    "title": "Second cup",
+    "conceit": null,
+    "look": "Overcast London daylight, 35mm, honest grade.",
+    "endLine": "Built for the second cup.",
+    "shots": [
+      {
+        "id": "s1",
+        "setting": "Kitchen counter, early morning",
+        "action": "She pours oat milk into a mug of tea",
+        "product": "present"
+      },
+      {
+        "id": "s2",
+        "setting": "Pavement cafe table",
+        "action": "A pigeon inspects the carton",
+        "product": "present"
+      },
+      {
+        "id": "s3",
+        "setting": "Kitchen, by the window",
+        "action": "She takes the first sip",
+        "product": "present"
+      },
+      {
+        "id": "s4",
+        "setting": "Rooftop at dusk",
+        "action": "She looks out over the city, carton on the wall",
+        "product": "present"
+      }
+    ]
+  },
+  "stage_usd": {
+    "brand-kit": 0.02,
+    "concepts": 0.04,
+    "select": 0.09,
+    "storyboard": 0.31,
+    "showdown": 0.12,
+    "shoot": 0,
+    "assemble": 0
+  },
+  "winner": {
+    "id": "c1",
+    "reason": "won the board",
+    "title": "Second Cup"
+  },
+  "finalists": [
+    {
+      "id": "c1",
+      "title": "Second Cup"
+    },
+    {
+      "id": "c2",
+      "title": "Bus Lurch"
+    }
+  ]
+}

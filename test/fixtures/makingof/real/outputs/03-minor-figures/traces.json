@@ -1,0 +1,527 @@
+{
+  "run_id": "1320-ky9s",
+  "started_at": "2026-11-28T13:20:31Z",
+  "finished_at": "2026-11-28T13:29:14Z",
+  "spend_usd": 1.107,
+  "stage_seconds": {
+    "brand-kit": 35,
+    "concepts": 44.7,
+    "select": 9.1,
+    "treatment": 47.6,
+    "signoff": 60,
+    "storyboard": 113.7,
+    "showdown": 0,
+    "gate": 45,
+    "voice": 0,
+    "shoot": 143.1,
+    "assemble": 24.4,
+    "final-check": 0
+  },
+  "winner": {
+    "id": "c2",
+    "reason": "only storyboard left",
+    "title": "Roller-Skate Wobble"
+  },
+  "finalists": [
+    {
+      "frames": [
+        "https://v3b.fal.media/files/b/0ab44898/c55jhC4D9HS86_BBUCbxr_UbwdcFMl.png",
+        "https://v3b.fal.media/files/b/0ab4489a/vhbCOpzNyKezZUFhGNMdW_RGkmguB8.png",
+        "https://v3b.fal.media/files/b/0ab4489e/pA05XY54QooLDXHMUanTn_y5CCdOXU.png",
+        "https://v3b.fal.media/files/b/0ab4489f/9-V1isrWqrULZHBb3JsZw_5NpzRGey.png"
+      ],
+      "id": "c2",
+      "title": "Roller-Skate Wobble"
+    }
+  ],
+  "decisions": [
+    {
+      "at": "2026-11-28T13:23:10.708Z",
+      "decision": "APPROVED",
+      "detail": {
+        "round": 1,
+        "ticket": {
+          "because": [
+            "Skater loses traction on a slick painted car park line at speed and falls.",
+            "Delivers immediate physical motion to anchor viewer attention before deadpan stillness."
+          ],
+          "decision": "APPROVED",
+          "ifCut": "The film loses the physical instability that provides the contrast and setup for the punchline.",
+          "job": "set-up",
+          "mustShow": [
+            "skater legs kicking up as body hits car park tarmac",
+            "skateboard wheel spinning in air",
+            "empty asphalt ground with white painted bay markings"
+          ],
+          "realLife": "Skaters routinely slip and wipe out when hitting smooth painted surface markings.",
+          "shotId": "s1"
+        }
+      },
+      "reasons": [
+        "Skater loses traction on a slick painted car park line at speed and falls.",
+        "Delivers immediate physical motion to anchor viewer attention before deadpan stillness."
+      ],
+      "stage": "treatment",
+      "subject": "c2/s1"
+    },
+    {
+      "at": "2026-11-28T13:23:10.708Z",
+      "decision": "REWRITE",
+      "detail": {
+        "round": 1,
+        "ticket": {
+          "because": [
+            "Camera redirects attention from the wipeout to reveal the undisturbed carton on the bollard.",
+            "Introduces the Minor Figures lilac chai carton upright, crisp, and intact.",
+            "Connects the skater's staging area to the location of her accident."
+          ],
+          "decision": "REWRITE",
+          "ifCut": "The joke collapses because the contrast between fallen human and standing carton is never established.",
+          "job": "turn",
+          "mustShow": [
+            "lilac Minor Figures chai carton standing upright on circular concrete bollard",
+            "sprawled skater visible on ground in background or side frame",
+            "camera pushing smoothly toward the carton"
+          ],
+          "note": "Rework the shot (the product is placed and not used)",
+          "realLife": "An object resting on a flat bollard remains motionless if the fall does not impact it.",
+          "shotId": "s2"
+        }
+      },
+      "reasons": [
+        "Camera redirects attention from the wipeout to reveal the undisturbed carton on the bollard.",
+        "Introduces the Minor Figures lilac chai carton upright, crisp, and intact.",
+        "Connects the skater's staging area to the location of her accident.",
+        "Rework the shot (the product is placed and not used)"
+      ],
+      "stage": "treatment",
+      "subject": "c2/s2"
+    },
+    {
+      "at": "2026-11-28T13:23:10.708Z",
+      "decision": "REWRITE",
+      "detail": {
+        "round": 1,
+        "ticket": {
+          "because": [
+            "Ambient wind blows across the open car park while the skater remains down.",
+            "Reinforces product steadiness under environmental forces that shift everything around it."
+          ],
+          "decision": "REWRITE",
+          "ifCut": "The film skips the escalation of the balance gag, moving straight from the fall to the drink.",
+          "job": "proof",
+          "mustShow": [
+            "windblown dust and dry leaves sweeping past concrete bollard",
+            "lilac chai carton completely motionless on bollard surface",
+            "skater lying still in soft focus background"
+          ],
+          "note": "Add a visible loose item like a skate tool or beanie tumbling past in the wind to emphasize the carton's unnatural stability. (the product is placed and not used)",
+          "realLife": "A lightweight cardboard carton exposed on an elevated post typically wobbles in blowing wind.",
+          "shotId": "s3"
+        }
+      },
+      "reasons": [
+        "Ambient wind blows across the open car park while the skater remains down.",
+        "Reinforces product steadiness under environmental forces that shift everything around it.",
+        "Add a visible loose item like a skate tool or beanie tumbling past in the wind to emphasize the carton's unnatural stability. (the product is placed and not used)"
+      ],
+      "stage": "treatment",
+      "subject": "c2/s3"
+    },
+    {
+      "at": "2026-11-28T13:23:10.708Z",
+      "decision": "APPROVED",
+      "detail": {
+        "round": 1,
+        "ticket": {
+          "because": [
+            "Skater sits up, laughs off the crash, and reaches for the drink she staged.",
+            "Shows the carton in active use as a functional, pourable beverage.",
+            "The skater's relaxed reaction validates the endline 'Steadier than you' with good humor."
+          ],
+          "decision": "APPROVED",
+          "ifCut": "The product remains an inert display prop and the skater never recovers, leaving the narrative unresolved.",
+          "job": "payoff",
+          "mustShow": [
+            "hand lifting lilac chai carton off concrete bollard",
+            "chai liquid pouring out of spout",
+            "skater sitting up and smiling in soft focus background"
+          ],
+          "realLife": "A fallen skater recovering and pouring a drink from a pre-placed carton.",
+          "shotId": "s4"
+        }
+      },
+      "reasons": [
+        "Skater sits up, laughs off the crash, and reaches for the drink she staged.",
+        "Shows the carton in active use as a functional, pourable beverage.",
+        "The skater's relaxed reaction validates the endline 'Steadier than you' with good humor."
+      ],
+      "stage": "treatment",
+      "subject": "c2/s4"
+    },
+    {
+      "at": "2026-11-28T13:23:10.708Z",
+      "decision": "KEEP",
+      "detail": {
+        "advice": false,
+        "round": 1,
+        "ticket": {
+          "adds": "a joke",
+          "decision": "KEEP",
+          "kind": "end",
+          "reasons": [],
+          "ref": "end",
+          "text": "Steadier than you."
+        }
+      },
+      "reasons": [],
+      "stage": "script",
+      "subject": "c2/end/end"
+    },
+    {
+      "at": "2026-11-28T13:23:16.545Z",
+      "decision": "APPROVED",
+      "detail": {
+        "round": 1,
+        "ticket": {
+          "because": [
+            "Coworker spots their oat milk carton in a communal office fridge and grabs it out to secure it.",
+            "Introduces the Minor Figures carton as a coveted office commodity.",
+            "Establishes territorial office fridge dynamics immediately."
+          ],
+          "decision": "APPROVED",
+          "ifCut": "The setup showing where the milk was hidden and the urgency of retrieving it is lost.",
+          "job": "set-up",
+          "mustShow": [
+            "Hand reaches into communal fridge shelf",
+            "Carton pulled out from between lunchbox and yoghurt",
+            "Post-it note flutters down from the shelf"
+          ],
+          "realLife": "Grabbing milk out of an office fridge is completely standard behavior.",
+          "shotId": "s1"
+        }
+      },
+      "reasons": [
+        "Coworker spots their oat milk carton in a communal office fridge and grabs it out to secure it.",
+        "Introduces the Minor Figures carton as a coveted office commodity.",
+        "Establishes territorial office fridge dynamics immediately."
+      ],
+      "stage": "treatment",
+      "subject": "c3/s1"
+    },
+    {
+      "at": "2026-11-28T13:23:16.545Z",
+      "decision": "APPROVED",
+      "detail": {
+        "round": 1,
+        "ticket": {
+          "because": [
+            "Coworker marks their name onto the carton to stake legal ownership against milk thieves.",
+            "Shows carton packaging up close, highlighting the pack surface being claimed.",
+            "Directly sets up the endline concept of claiming the product."
+          ],
+          "decision": "APPROVED",
+          "ifCut": "Loses the literal act of claiming that gives meaning to the endline.",
+          "job": "turn",
+          "mustShow": [
+            "Permanent marker tip pressed against carton top",
+            "Thick marker letters visibly drawn across the pack",
+            "Kitchen counter with mug stand and kitchen roll"
+          ],
+          "realLife": "Writing names on communal fridge items with marker is ubiquitous office culture.",
+          "shotId": "s2"
+        }
+      },
+      "reasons": [
+        "Coworker marks their name onto the carton to stake legal ownership against milk thieves.",
+        "Shows carton packaging up close, highlighting the pack surface being claimed.",
+        "Directly sets up the endline concept of claiming the product."
+      ],
+      "stage": "treatment",
+      "subject": "c3/s2"
+    },
+    {
+      "at": "2026-11-28T13:23:16.545Z",
+      "decision": "APPROVED",
+      "detail": {
+        "round": 1,
+        "ticket": {
+          "because": [
+            "Coworker hides the freshly labeled carton back into its defensive gap.",
+            "Hero placement of the carton standing distinct against drab generic fridge clutter."
+          ],
+          "decision": "APPROVED",
+          "ifCut": "Loses the visual proof of returning the prize to the communal warzone.",
+          "job": "proof",
+          "mustShow": [
+            "Carton wedged tightly between lunchbox and yoghurt",
+            "Hand releasing the carton into the shelf space",
+            "Black marker name visibly on the carton"
+          ],
+          "realLife": "Returning labeled groceries to the fridge shelf.",
+          "shotId": "s3"
+        }
+      },
+      "reasons": [
+        "Coworker hides the freshly labeled carton back into its defensive gap.",
+        "Hero placement of the carton standing distinct against drab generic fridge clutter."
+      ],
+      "stage": "treatment",
+      "subject": "c3/s3"
+    },
+    {
+      "at": "2026-11-28T13:23:16.545Z",
+      "decision": "REWRITE",
+      "detail": {
+        "round": 1,
+        "ticket": {
+          "because": [
+            "Coworker hesitates and holds the door ajar for a final paranoid check before letting it shut.",
+            "Shows the claimed carton protected inside the fridge as the door seals.",
+            "Provides a lingering comedic beat of office paranoia before the endline hits."
+          ],
+          "decision": "REWRITE",
+          "ifCut": "Cuts abruptly on the carton insertion rather than landing a comic character beat.",
+          "job": "payoff",
+          "mustShow": [
+            "Fridge interior visible as door swings inward",
+            "Hand catches edge of fridge door before it latches",
+            "Door finally clicks completely shut"
+          ],
+          "note": "Show a fleeting reflection or shadow of an approaching coworker in the fridge door glass before it clicks shut. (the product is placed and not used)",
+          "realLife": "Office workers often double-check communal appliances when guarding valued goods.",
+          "shotId": "s4"
+        }
+      },
+      "reasons": [
+        "Coworker hesitates and holds the door ajar for a final paranoid check before letting it shut.",
+        "Shows the claimed carton protected inside the fridge as the door seals.",
+        "Provides a lingering comedic beat of office paranoia before the endline hits.",
+        "Show a fleeting reflection or shadow of an approaching coworker in the fridge door glass before it clicks shut. (the product is placed and not used)"
+      ],
+      "stage": "treatment",
+      "subject": "c3/s4"
+    },
+    {
+      "at": "2026-11-28T13:23:16.545Z",
+      "decision": "KEEP",
+      "detail": {
+        "advice": false,
+        "round": 1,
+        "ticket": {
+          "adds": "a reason",
+          "decision": "KEEP",
+          "kind": "end",
+          "reasons": [],
+          "ref": "end",
+          "text": "Claim it before someone else does."
+        }
+      },
+      "reasons": [],
+      "stage": "script",
+      "subject": "c3/end/end"
+    },
+    {
+      "at": "2026-11-28T13:23:27.749Z",
+      "decision": "REWRITE",
+      "reasons": [
+        "- s4: REWRITE. Show a fleeting reflection or shadow of an approaching coworker in the fridge door glass before it clicks shut. (the product is placed and not used)"
+      ],
+      "stage": "treatment",
+      "subject": "c3"
+    },
+    {
+      "at": "2026-11-28T13:23:40.958Z",
+      "decision": "REWRITE",
+      "reasons": [
+        "- s2: REWRITE. Rework the shot (the product is placed and not used)\n- s3: REWRITE. Add a visible loose item like a skate tool or beanie tumbling past in the wind to emphasize the carton's unnatural stability. (the product is placed and not used)"
+      ],
+      "stage": "treatment",
+      "subject": "c2"
+    },
+    {
+      "at": "2026-11-28T13:23:48.020Z",
+      "decision": "SKIPPED",
+      "reasons": [
+        "script check: over 20267 ms: no answer after 20267 ms",
+        "went ahead unsigned"
+      ],
+      "stage": "treatment",
+      "subject": "c3"
+    },
+    {
+      "at": "2026-11-28T13:23:48.020Z",
+      "decision": "SKIPPED",
+      "reasons": [
+        "treatment check: over 7059 ms: no answer after 7059 ms",
+        "went ahead unsigned"
+      ],
+      "stage": "treatment",
+      "subject": "c2"
+    },
+    {
+      "at": "2026-11-28T13:23:48.021Z",
+      "decision": "SKIPPED",
+      "reasons": [
+        "cards are not drawn yet: the film plays as voice"
+      ],
+      "stage": "titles",
+      "subject": "c2"
+    },
+    {
+      "at": "2026-11-28T13:26:26.762Z",
+      "decision": "SKIPPED",
+      "reasons": [
+        "frame check: over 45000 ms: no answer after 45000 ms",
+        "still passed unchecked"
+      ],
+      "stage": "storyboard",
+      "subject": "s1"
+    },
+    {
+      "at": "2026-11-28T13:26:26.762Z",
+      "decision": "SKIPPED",
+      "reasons": [
+        "frame check: over 45000 ms: no answer after 45000 ms",
+        "still passed unchecked"
+      ],
+      "stage": "storyboard",
+      "subject": "s2"
+    },
+    {
+      "at": "2026-11-28T13:26:26.762Z",
+      "decision": "SKIPPED",
+      "reasons": [
+        "frame check: over 45000 ms: no answer after 45000 ms",
+        "still passed unchecked"
+      ],
+      "stage": "storyboard",
+      "subject": "s3"
+    },
+    {
+      "at": "2026-11-28T13:26:26.762Z",
+      "decision": "SKIPPED",
+      "reasons": [
+        "frame check: over 45000 ms: no answer after 45000 ms",
+        "still passed unchecked"
+      ],
+      "stage": "storyboard",
+      "subject": "s4"
+    },
+    {
+      "at": "2026-11-28T13:28:49.849Z",
+      "decision": "SKIPPED",
+      "reasons": [
+        "clip check off: 47 to 90 s a clip"
+      ],
+      "stage": "shoot",
+      "subject": "clips"
+    },
+    {
+      "at": "2026-11-28T13:28:50.139Z",
+      "decision": "SKIPPED supers",
+      "reasons": [
+        "-78s left, share is 20s"
+      ],
+      "stage": "titles",
+      "subject": "supers"
+    },
+    {
+      "at": "2026-11-28T13:28:50.140Z",
+      "decision": "SKIPPED titles",
+      "reasons": [
+        "-78s left, share is 15s"
+      ],
+      "stage": "titles",
+      "subject": "titles"
+    },
+    {
+      "at": "2026-11-28T13:28:50.141Z",
+      "decision": "NO SOUND",
+      "reasons": [
+        "too little time"
+      ],
+      "stage": "sound",
+      "subject": "music"
+    },
+    {
+      "at": "2026-11-28T13:29:14.573Z",
+      "decision": "SKIPPED",
+      "reasons": [
+        "final check: -103s left, needs 40s"
+      ],
+      "stage": "final",
+      "subject": "film"
+    }
+  ],
+  "treatment": {
+    "endLine": "Steadier than you."
+  },
+  "steps": [
+    {
+      "name": "brand-kit",
+      "outputs": {
+        "kit": {
+          "name": "Minor Figures",
+          "description": "An East London coffee and plant-based drinks company best known for barista oat milk, canned nitro cold brew and chai concentrate, sold across specialty cafes and supermarkets.",
+          "productDescription": "Minor Figures sells plant-based drinks for coffee: barista oat milk (standard, organic and regenerative versions) and a barista chai concentrate, packaged in tall rectangular 1 litre Tetra Pak-style cartons with a white screw cap. Each carton is a flat colour (white, beige/tan, green, or lilac) with bold sans-serif black or contrast-colour text reading 'MINOR FIGURES' followed by the product name (e.g. 'BARISTA OAT', 'BARISTA OAT (ORGANIC)', 'BARISTA OAT (REGENERATIVE)', 'BARISTA CHAI CONCENTRATE'). Each pack features a simple line-drawn illustrated character (human head/hair with sunglasses merged with a duck body holding a tiny coffee cup, or a roller-skating woman on the chai pack) in a single ink colour matching or contrasting the pack colour. Volume '1 Litre' and other small print appear near the bottom.",
+          "isPhysical": true,
+          "productRefs": [
+            "https://v3b.fal.media/files/b/0ab44883/a_iUoPLYakna1TvxI1vc2_1795872033147.png",
+            "https://v3b.fal.media/files/b/0ab44883/bHWm5gdUF-Z4dqG-BN-iD_1795872033147.png",
+            "https://v3b.fal.media/files/b/0ab44883/ffJoRmYgzQTSA_srfTUyR_1795872033147.png"
+          ],
+          "lifestyleRefs": [],
+          "palette": [
+            "#FFFFFF",
+            "#D9CBB5",
+            "#7CC242",
+            "#0B3D2E",
+            "#C9A6F5",
+            "#E8432B",
+            "#1E1E1E"
+          ],
+          "tone": "Playful, witty, confident and design-led, with a quirky illustrated character and bold minimal typography",
+          "mustNotInvent": [
+            "The exact wordmark text 'MINOR FIGURES' in bold black sans-serif capitals",
+            "Product name subtitle text (e.g. 'BARISTA OAT', 'BARISTA OAT (ORGANIC)', 'BARISTA OAT (REGENERATIVE)', 'BARISTA CHAI CONCENTRATE')",
+            "Tall rectangular 1 litre Tetra Pak carton shape with white screw cap",
+            "Flat single-colour pack background (white, beige, green, or lilac) matching product variant",
+            "Line-drawn illustrated character: sunglasses-wearing figure merged with duck body holding espresso cup, or roller-skating figure on chai pack",
+            "Small print at bottom: '1 Litre' volume marking and any partnership/organic/gluten-free text",
+            "Single ink colour illustration contrasting pack background"
+          ],
+          "notes": [],
+          "url": "https://minorfigures.com/",
+          "logo": {
+            "mono": true,
+            "source": "typeset"
+          },
+          "productSource": "site",
+          "sources": [
+            {
+              "rung": "logo-typeset",
+              "url": "https://minorfigures.com/",
+              "why": "no deterministic source found; the brand name is typeset later"
+            },
+            {
+              "rung": "site",
+              "url": "https://cdn.shopify.com/s/files/1/0029/9109/5853/files/UK_PACKSHOT_1LBARISTAOATORGANIC_FRONT_TRANSPARENTBG_39a8c54b-f51a-464e-abac-ddd12e455bef.png?v=1751971826&width=2048",
+              "why": "Clean, sharp, large studio shot of the Barista Oat (Organic) carton alone on white background, clearly showing wordmark and pack design."
+            },
+            {
+              "rung": "site",
+              "url": "https://cdn.shopify.com/s/files/1/0029/9109/5853/files/CHAI_MINOR_FIGURES.png?v=1749484075&width=2048",
+              "why": "Clean isolated shot of the Barista Chai Concentrate carton, showing distinct lilac colourway and roller-skater illustration."
+            },
+            {
+              "rung": "site",
+              "url": "https://cdn.shopify.com/s/files/1/0029/9109/5853/files/Minor_Figures_Barista_Oat_Regenerative_1x1_548e684a-c11e-4724-b39d-2cf6a1b25361.png?v=1767707199&width=2048",
+              "why": "Clean isolated shot of the green Regenerative Barista Oat carton, showing another pack colour variant and wordmark."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

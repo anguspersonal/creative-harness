@@ -1,24 +1,25 @@
-import { config, type HarnessOptions, defaultOptions } from '../config.ts'
+import type { BrandKit } from '../brand/kit.ts'
+import { type HarnessOptions, defaultOptions } from '../config.ts'
 import { generateMedia } from '../media.ts'
 import { ROLES } from '../models.ts'
-import { type FailedAttempt, type FailedMotion, heroPrompt, motionNote, motionPrompt } from '../prompts.ts'
+import { writeOutputs } from '../outputs.ts'
+import { type FailedAttempt, heroPrompt, heroRefPrompt } from '../prompts.ts'
 import { Run } from '../trace.ts'
-import type { Concept, Critique, Render, VideoCheck } from '../types.ts'
-import { critique, effectiveScore, revise } from './critic.ts'
+import type { Concept, Critique, Render } from '../types.ts'
+import { gatherBrand, hasProductRefs } from './brand.ts'
+import { critique, effectiveScore, productMismatch, revise } from './critic.ts'
 import { diverge } from './director.ts'
 import { tournament } from './selector.ts'
-import { betterVideo, describeVerdict, reviseMotion, verifyVideo } from './verifier.ts'
+import { developVideo } from './video.ts'
 import { stripStock } from '../util/stock.ts'
-import { mockClip, mockMotionScenarioFor, mockScenarioFor } from '../video/clip.ts'
 
 // The harness:
+//   0. brand     - real product photos, logo and palette from the brief's URL (optional)
 //   1. diverge   - director writes N concepts on different axes
 //   2. select    - text-only tournament picks K finalists (cheap: no renders yet)
 //   3. develop   - each finalist: draft render -> critic -> reviser, until ship / plateau / max
-//   4. motion    - video runs only: a cheap clip of each top finalist, verified, BEFORE the choice
-//   5. showdown  - vision judge compares the finalists' best renders head to head, with the motion evidence
-//   6. final     - re-render the winner on the hero model
-//   7. animate   - optional: image-to-video, checked by the video verifier and retried when it finds a fault
+//   4. showdown  - vision judge compares the finalists' best renders head to head
+//   5. final     - re-render the winner on the hero model (from the real product photos when there are any), then animate it
 //
 // Failure policy: once money has been spent on renders, a single failed call
 // degrades the run (logged as an error event) instead of ending it.
@@ -27,7 +28,7 @@ export function startRun(brief: string, opts: Partial<HarnessOptions> = {}): Run
   const options = { ...defaultOptions, ...opts }
   const run = new Run(brief, options)
   runHarness(run, options).catch((err) => {
-    run.emit('error', err instanceof Error ? err.message : String(err))
+    // runHarness has already logged the error and written traces.json.
     run.finish('error', String(err))
   })
   return run
@@ -35,24 +36,55 @@ export function startRun(brief: string, opts: Partial<HarnessOptions> = {}): Run
 
 type Developed = { concept: Concept; render: Render; killed: boolean }
 
+/**
+ * Run every stage, then write the deliverables. traces.json is written even when a stage throws
+ * (the hackathon requires one per run); the error is then rethrown so callers mark the run failed.
+ */
 export async function runHarness(run: Run, o: HarnessOptions): Promise<void> {
+  try {
+    await runStages(run, o)
+  } catch (err) {
+    run.emit('error', err instanceof Error ? err.message : String(err))
+    run.state.error = String(err)
+    await saveOutputs(run)
+    throw err
+  }
+  await saveOutputs(run)
+  run.finish('done')
+}
+
+async function saveOutputs(run: Run) {
+  try {
+    const out = await writeOutputs(run)
+    run.emit('done', `Saved ${out.video ?? out.image ?? '(no media file)'} and ${out.traces}`)
+  } catch (err) {
+    run.emit('error', `Writing outputs failed: ${String(err).slice(0, 200)}`)
+  }
+}
+
+async function runStages(run: Run, o: HarnessOptions): Promise<void> {
   const { brief } = run.state
   run.emit('brief', brief)
 
+  // 0. Brand kit. Never fatal: without it the product is drawn from the brief's description, as before.
+  const brand = o.brand ? await gatherBrand(run) : undefined
+  const found = brand?.productRefs.length ?? 0
+  if (hasProductRefs(brand)) run.emit('brief', `${found} real product photo(s): the final image copies the product from them`)
+  else if (found) run.emit('brief', `${found} product image(s) found but not used: this is not a physical product, so nothing is composed from them`)
+
   // 1. Diverge
-  const concepts = await diverge(brief, o.concepts, o.video, run)
+  const concepts = await diverge(brief, o.concepts, o.video, run, brand)
   run.state.concepts = concepts
   run.emit('diverge', `${concepts.length} concepts across axes: ${concepts.map((c) => c.axis).join(', ')}`)
 
   // 2. Select
-  const format = { format: o.tournament, roundRobinMax: o.roundRobinMax }
-  const { ranked } = await tournament(brief, concepts.map((concept) => ({ concept })), 'Concepts', run, format)
+  const { ranked } = await tournament(brief, concepts.map((concept) => ({ concept })), 'Concepts', run)
   const finalists = ranked.slice(0, o.finalists).map((c) => c.concept)
   for (const c of concepts) c.status = finalists.includes(c) ? 'finalist' : 'eliminated'
   run.emit('select', `Finalists: ${finalists.map((c) => `${c.id} "${c.title}"`).join(', ')}`)
 
   // 3. Develop each finalist in parallel (the fal limiter keeps us under the concurrency cap)
-  const settled = await Promise.allSettled(finalists.map((c) => develop(run, c, o)))
+  const settled = await Promise.allSettled(finalists.map((c) => develop(run, c, o, brand)))
   const developed: Developed[] = []
   settled.forEach((r, i) => {
     const concept = finalists[i]!
@@ -71,28 +103,21 @@ export async function runHarness(run: Run, o: HarnessOptions): Promise<void> {
   for (const d of developed) if (d.killed && !bests.includes(d)) d.concept.status = 'eliminated'
   if (bests.length === 0) throw new Error('No finalist produced a render')
 
-  // 4. Motion test (video runs only): animate the best finalists cheaply BEFORE choosing, so the winner is
-  // picked on how it moves. A finalist whose clip fails the verifier leaves the showdown, unless all fail.
+  // 4. Showdown on the actual images. If judging fails, fall back to critic scores.
   const rank = (d: Developed) => (d.render.critique ? effectiveScore(d.render.critique) : -Infinity)
-  const motion = new Map<string, VideoCheck>()
-  let contenders = bests
-  if (o.video && o.motionTest >= 2 && bests.length >= 2) contenders = await motionTest(run, bests, o.motionTest, rank, motion)
-
-  // 5. Showdown on the actual images (plus motion evidence when there is any). If judging fails, fall back to critic scores.
-  const byScore = [...contenders].sort((x, y) => rank(y) - rank(x))
+  const byScore = [...bests].sort((x, y) => rank(y) - rank(x))
   let winner = byScore[0]!
-  let reason = contenders.length === 1 ? (contenders.length < bests.length ? 'Only finalist whose motion test passed.' : 'Only finalist standing.') : 'Highest critic score.'
-  if (contenders.length > 1) {
+  let reason = bests.length === 1 ? 'Only finalist standing.' : 'Highest critic score.'
+  if (bests.length > 1) {
     try {
       const { ranked: final, matches } = await tournament(
         brief,
-        contenders.map((b) => ({ concept: b.concept, imageUrl: b.render.url, note: motionNote(motion.get(b.concept.id)) })),
+        bests.map((b) => ({ concept: b.concept, imageUrl: b.render.url })),
         'Showdown',
         run,
-        format,
       )
       if (matches.length > 0) {
-        winner = contenders.find((b) => b.concept.id === final[0]!.concept.id)!
+        winner = bests.find((b) => b.concept.id === final[0]!.concept.id)!
         reason = matches.filter((m) => m.winner === winner.concept.id).at(-1)?.reason ?? reason
       }
     } catch (err) {
@@ -102,119 +127,85 @@ export async function runHarness(run: Run, o: HarnessOptions): Promise<void> {
   winner.concept.status = 'winner'
   run.emit('showdown', `Winner: ${winner.concept.id} "${winner.concept.title}" (${winner.render.critique ? scoreText(winner.render.critique) : '?'}). ${reason}`)
 
-  // 6. Final hero render. Show it as soon as it exists; critique and video are extras.
+  // 5. Final hero render. Show it as soon as it exists; critique and video are extras.
   run.state.final = { conceptId: winner.concept.id, image: winner.render, reason }
   try {
-    const heroMedia = await generateMedia(ROLES.final, { prompt: heroPrompt(winner.render.prompt) }, run)
-    const hero: Render = { ...heroMedia, id: `${winner.concept.id}-final`, conceptId: winner.concept.id, version: winner.render.version + 1, prompt: winner.render.prompt }
-    run.state.renders.push(hero)
-    run.state.final.image = hero
-    run.emit('final', `Hero image on ${hero.endpoint}`, { renderId: hero.id })
-    try {
-      hero.critique = await critique(brief, winner.concept, hero, 'final', run)
-      run.emit('final', `Hero critique: ${scoreText(hero.critique)}`)
-    } catch (err) {
-      run.emit('error', `Hero critique failed (image kept): ${String(err).slice(0, 200)}`)
-    }
+    run.state.final.image = await renderHero(run, winner, brand)
   } catch (err) {
     run.emit('error', `Hero render failed, keeping the best draft: ${String(err).slice(0, 200)}`)
   }
 
-  if (o.video) await animate(run, winner.concept, run.state.final.image!, o)
+  // 6. Video with sound, from the hero image. Any failure keeps the image as the result.
+  if (o.video) {
+    // The video starts on the still. Comparing its frames with the real photo only makes sense if the still passed:
+    // otherwise every take carries a flag no storyboard can fix, and a second take is bought for nothing.
+    const still = run.state.final.image!
+    const stillMatches = still.endpoint.endsWith(ROLES.finalFromRefs.endpoint) && Boolean(still.critique) && !productMismatch(still.critique!)
+    const video = await developVideo(run, winner.concept, still, o, brand, stillMatches)
+    if (video) {
+      run.state.final.video = video
+      run.emit('final', `Final video: ${video.id}${video.critique ? ` (${scoreText(video.critique)})` : ''}`, { renderId: video.id })
+    } else run.emit('error', 'No video was produced; the hero image is the result')
+  }
 
   run.emit('done', `Done in ${Math.round((Date.now() - run.state.startedAt) / 1000)}s, ~$${run.state.spend.usd.toFixed(3)} across ${run.state.spend.calls} calls`)
-  run.finish('done')
+  // 7. Deliverables (outputs/<slug>/final.mp4 and traces.json) are written by runHarness.
 }
 
 /**
- * Animate each of the top `count` finalists (by critic score) as a short, cheap clip and run the verifier on it.
- * Returns who goes on to the showdown: the finalists whose clip was not flagged. If every clip was flagged, all
- * tested finalists go on (the judge sees the faults); if no clip could be made at all, nothing changes.
+ * The hero render. With real product photos it is composed from them, and the critic then compares the
+ * result with the real photo: if it says the product is wrong, one more attempt is made with that note,
+ * and the better of the two is kept. If the reference model fails, the product is drawn from the
+ * description instead, so a model outage costs fidelity, not the run.
  */
-async function motionTest(run: Run, bests: Developed[], count: number, rank: (d: Developed) => number, results: Map<string, VideoCheck>): Promise<Developed[]> {
-  const ordered = [...bests].sort((x, y) => rank(y) - rank(x))
-  const tested = ordered.slice(0, count)
-  const sitOut = ordered.slice(count)
-  run.emit('showdown', `Motion test: a cheap clip of each of the top ${tested.length} by critic score${sitOut.length ? `; ${sitOut.map((d) => d.concept.id).join(', ')} sit out` : ''}`)
-
-  await Promise.all(
-    tested.map(async (d, i) => {
-      const prompt = motionPrompt(d.concept)
-      try {
-        const media = await generateMedia(ROLES.motionTest, { prompt, imageUrl: d.render.url, seconds: 3 }, run)
-        const clip: Render = { ...media, id: `${d.concept.id}-motion`, conceptId: d.concept.id, version: d.render.version, prompt, stage: 'motion-test' }
-        run.state.renders.push(clip)
-        run.emit('showdown', `${clip.id}: motion test of ${d.render.id} on ${clip.endpoint}`, { renderId: clip.id })
-        // Mock renders are placeholders, so the verifier gets a synthetic clip with a known fault instead.
-        const mock = config.mock ? mockClip(mockMotionScenarioFor(i), 3) : undefined
-        clip.videoCheck = await verifyVideo({ concept: d.concept, source: clip.url, label: clip.id, clip: mock }, run)
-        results.set(d.concept.id, clip.videoCheck)
-      } catch (err) {
-        run.emit('error', `${d.concept.id} motion test failed (it stays in the showdown): ${String(err).slice(0, 200)}`)
-      }
-    }),
-  )
-
-  if (results.size === 0) {
-    run.emit('showdown', 'No motion test produced a clip; choosing on the stills as before')
-    return bests
+async function renderHero(run: Run, winner: Developed, brand: BrandKit | undefined): Promise<Render> {
+  const withRefs = hasProductRefs(brand) ? brand : undefined
+  let first: Render
+  try {
+    first = await heroTake(run, winner, 1, withRefs)
+  } catch (err) {
+    if (!withRefs) throw err
+    run.emit('error', `Hero render from the product photos failed, drawing the product from the description instead: ${String(err).slice(0, 200)}`)
+    return heroTake(run, winner, 1, undefined)
   }
-  const flagged = tested.filter((d) => results.get(d.concept.id)?.verdict === 'retry')
-  const through = tested.filter((d) => !flagged.includes(d))
-  for (const d of flagged) {
-    const c = results.get(d.concept.id)!
-    run.emit('showdown', `${d.concept.id} ${through.length ? 'leaves the showdown' : 'stays in (every clip was flagged)'}: ${c.flags.map((f) => f.flag).join('; ')}`)
+  const wrong = withRefs && first.critique ? productMismatch(first.critique) : undefined
+  if (!withRefs || !wrong) return first
+
+  run.emit('final', `The product in ${first.id} does not match the real one (${wrong.slice(0, 160)}); rendering it once more`)
+  try {
+    const second = await heroTake(run, winner, 2, withRefs, wrong)
+    const rank = (r: Render) => (r.critique ? effectiveScore(r.critique) : Number.NEGATIVE_INFINITY)
+    // The second attempt exists to fix the product. If it did, it wins a tie; otherwise the higher score wins.
+    const fixed = Boolean(second.critique) && !productMismatch(second.critique!)
+    const best = (fixed && rank(second) >= rank(first)) || rank(second) > rank(first) ? second : first
+    run.emit('final', `Keeping ${best.id} (${best.critique ? scoreText(best.critique) : 'not scored'})${best === second && fixed ? ': the product now matches' : ''}`, { renderId: best.id })
+    return best
+  } catch (err) {
+    run.emit('error', `Second hero render failed, keeping the first: ${String(err).slice(0, 200)}`)
+    return first
   }
-  if (through.length) run.emit('showdown', `Through on motion: ${through.map((d) => d.concept.id).join(', ')}`)
-  return through.length ? through : tested
 }
 
-/**
- * Animate the still, check the clip, and when the check finds a fault, revise the motion prompt and try again.
- * Every attempt is kept in the trace with what was found; the best one becomes the final video.
- * A failed render or revision ends the attempts and keeps the best clip so far (or just the image).
- */
-async function animate(run: Run, concept: Concept, still: Render, o: HarnessOptions): Promise<void> {
-  let prompt = motionPrompt(concept)
-  let changeSummary: string | undefined
-  let best: Render | undefined
-  const tried: FailedMotion[] = []
-
-  for (let attempt = 1; attempt <= o.videoAttempts; attempt++) {
-    try {
-      const media = await generateMedia(ROLES.video, { prompt, imageUrl: still.url, seconds: 5 }, run)
-      const video: Render = { ...media, id: `${concept.id}-video${attempt}`, conceptId: concept.id, version: attempt, prompt, changeSummary }
-      run.state.renders.push(video)
-      run.emit('final', `${video.id} on ${video.endpoint} (${Math.round(video.ms / 1000)}s)`, { renderId: video.id })
-
-      // Mock renders are placeholders, so the verifier is given a synthetic clip with a known fault instead.
-      const clip = config.mock ? mockClip(mockScenarioFor(attempt)) : undefined
-      const check = await verifyVideo({ concept, source: video.url, label: video.id, clip }, run)
-      video.videoCheck = check
-      if (!best || betterVideo(check, best.videoCheck!)) best = video
-      run.state.final!.video = best
-
-      if (check.verdict !== 'retry') break
-      if (attempt === o.videoAttempts) {
-        run.emit('verify', `${concept.id}: no video attempts left`)
-        break
-      }
-      try {
-        const rev = await reviseMotion(concept, prompt, check, tried, run)
-        tried.push({ prompt, flags: check.flags.map((f) => f.flag) })
-        prompt = rev.motionPrompt
-        changeSummary = rev.changeSummary
-        run.emit('revise', `${concept.id} video attempt ${attempt + 1}: ${rev.changeSummary}`)
-      } catch (err) {
-        run.emit('error', `Motion prompt could not be revised (keeping ${best.id}): ${String(err).slice(0, 200)}`)
-        break
-      }
-    } catch (err) {
-      run.emit('error', `Video attempt ${attempt} failed (${best ? `keeping ${best.id}` : 'image kept'}): ${String(err).slice(0, 200)}`)
-      break
-    }
+/** One hero render and its critique. `refs` set = composed from the real product photos. A failed critique keeps the image. */
+async function heroTake(run: Run, winner: Developed, take: number, refs: BrandKit | undefined, fix?: string): Promise<Render> {
+  const { concept, render: draft } = winner
+  const id = `${concept.id}-final${take > 1 ? `-t${take}` : ''}`
+  const media = refs
+    ? await generateMedia(ROLES.finalFromRefs, { prompt: heroRefPrompt(draft.prompt, refs, refs.productRefs.length, fix), imageUrls: refs.productRefs, aspectRatio: '9:16' }, run, id)
+    : await generateMedia(ROLES.final, { prompt: heroPrompt(draft.prompt) }, run, id)
+  const hero: Render = { ...media, id, conceptId: concept.id, version: draft.version + take, prompt: draft.prompt }
+  run.state.renders.push(hero)
+  // Show the first hero as soon as it exists; critique, a second attempt and video are extras.
+  if (take === 1) run.state.final!.image = hero
+  run.emit('final', `Hero image on ${hero.endpoint}${refs ? ` from ${refs.productRefs.length} product photo(s)` : ''}`, { renderId: hero.id })
+  try {
+    // Only a hero composed from the real photos is checked against them: one drawn from the description cannot match.
+    hero.critique = await critique(run.state.brief, concept, hero, 'final', run, refs)
+    run.emit('final', `Hero critique (${hero.id}): ${scoreText(hero.critique)}`, { renderId: hero.id })
+  } catch (err) {
+    run.emit('error', `Hero critique failed (image kept): ${String(err).slice(0, 200)}`)
   }
-  if (best) run.emit('final', `Final video: ${best.id}, ${describeVerdict(best.videoCheck!)}`, { renderId: best.id })
+  return hero
 }
 
 /**
@@ -224,7 +215,7 @@ async function animate(run: Run, concept: Concept, still: Render, o: HarnessOpti
  * is discarded (and named to the reviser so it tries something else), rather than built upon.
  * Returns the best critiqued render so far even if a later call fails; throws only if nothing was scored.
  */
-async function develop(run: Run, concept: Concept, o: HarnessOptions): Promise<{ render: Render; killed: boolean }> {
+async function develop(run: Run, concept: Concept, o: HarnessOptions, brand?: BrandKit): Promise<{ render: Render; killed: boolean }> {
   const { brief } = run.state
   let prompt = concept.visualPrompt
   let best: Render | undefined
@@ -241,7 +232,7 @@ async function develop(run: Run, concept: Concept, o: HarnessOptions): Promise<{
       run.state.renders.push(render)
       run.emit('draft', `${render.id} rendered in ${(render.ms / 1000).toFixed(1)}s`, { renderId: render.id })
 
-      const crit = await critique(brief, concept, render, 'draft', run)
+      const crit = await critique(brief, concept, render, 'draft', run, brand)
       render.critique = crit
       const slop = crit.slop.map((s) => s.flag).join(', ') || 'no slop'
       run.emit('critique', `${render.id}: ${scoreText(crit)}, ${crit.verdict} (${slop})`, { renderId: render.id })
